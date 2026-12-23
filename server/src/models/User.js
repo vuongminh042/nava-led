@@ -1,0 +1,41 @@
+import mongoose from 'mongoose';
+
+const addressSchema = new mongoose.Schema(
+  {
+    fullName: { type: String, required: true, trim: true },
+    phone: { type: String, required: true, trim: true },
+    province: { type: String, required: true, trim: true },
+    district: { type: String, required: true, trim: true },
+    ward: { type: String, required: true, trim: true },
+    street: { type: String, required: true, trim: true },
+    isDefault: { type: Boolean, default: false },
+  },
+  { _id: true }
+);
+
+const userSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true, maxlength: 100 },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    phone: { type: String, trim: true, default: '' },
+    passwordHash: { type: String, required: true },
+    avatar: {
+      url: { type: String, default: '' },
+      publicId: { type: String, default: '' },
+    },
+    role: { type: String, enum: ['user', 'admin'], default: 'user' },
+    isActive: { type: Boolean, default: true },
+    emailVerified: { type: Boolean, default: true },
+    emailVerificationCodeHash: { type: String, default: null },
+    emailVerificationExpiresAt: { type: Date, default: null },
+    emailVerificationAttempts: { type: Number, default: 0 },
+    emailVerificationSentAt: { type: Date, default: null },
+    addresses: { type: [addressSchema], default: [] },
+    refreshTokenHash: { type: String, default: null },
+    resetPasswordTokenHash: { type: String, default: null },
+    resetPasswordExpiresAt: { type: Date, default: null },
+  },
+  { timestamps: true }
+);
+
+export const User = mongoose.model('User', userSchema);

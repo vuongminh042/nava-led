@@ -1,0 +1,21 @@
+{
+  "name": "luminaled-mern",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fullstack MERN LED Lighting E-commerce Website",
+  "scripts": {
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
+    "dev": "concurrently -n server,client -c amber,cyan \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "seed": "npm --prefix server run seed",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server run start"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "dependencies": {
+    "socket.io": "^4.8.4"
+  }
+}

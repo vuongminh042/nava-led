@@ -1,0 +1,55 @@
+import { useEffect, useRef } from 'react';
+import { io } from 'socket.io-client';
+
+let socket = null;
+
+// Lazily create the shared socket.io connection (proxied through the vite dev server)
+export function getRealtimeSocket() {
+  if (!socket) {
+    socket = io('/', {
+      path: '/socket.io',
+      withCredentials: true,
+      transports: ['websocket', 'polling'],
+    });
+  }
+  return socket;
+}
+
+/**
+ * Subscribe to realtime "data-changed" events for a set of API resources.
+ *
+ * The server broadcasts `data-changed` with `{ resource, method }` after every
+ * successful mutation request under /api/<resource>. Pass the resources this
+ * view depends on and a callback that refetches its data.
+ *
+ * Example: useRealtime(['products', 'reviews'], loadProduct)
+ */
+export function useRealtime(resources, callback, { debounceMs = 350 } = {}) {
+  const cbRef = useRef(callback);
+  cbRef.current = callback;
+
+  const resourcesKey = (Array.isArray(resources) ? resources : [resources]).join(',');
+
+  useEffect(() => {
+    const list = resourcesKey.split(',').filter(Boolean);
+    if (!list.length) return undefined;
+
+    const s = getRealtimeSocket();
+    let timer = null;
+
+    const handler = (payload) => {
+      if (!payload?.resource) return;
+      if (!list.includes(payload.resource)) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        cbRef.current?.(payload);
+      }, debounceMs);
+    };
+
+    s.on('data-changed', handler);
+    return () => {
+      s.off('data-changed', handler);
+      clearTimeout(timer);
+    };
+  }, [resourcesKey, debounceMs]);
+}
