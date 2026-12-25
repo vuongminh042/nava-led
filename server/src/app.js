@@ -1,3 +1,4 @@
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import express from 'express';
@@ -27,9 +28,25 @@ function resourceFromUrl(url = '') {
 export function createApp() {
   const app = express();
 
+  if (!env.isDev) {
+    // Render (and most PaaS) sit behind a reverse proxy — needed for correct client IPs and secure cookies.
+    app.set('trust proxy', 1);
+  }
+
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: 'cross-origin' },
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          scriptSrc: ["'self'", "'unsafe-inline'"], // inline theme bootstrap in client/index.html
+          styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+          fontSrc: ["'self'", 'data:', 'https://fonts.gstatic.com'],
+          imgSrc: ["'self'", 'data:', 'blob:', 'https:'], // Cloudinary & seed images
+          connectSrc: ["'self'", 'ws:', 'wss:'], // API + socket.io
+          objectSrc: ["'none'"],
+        },
+      },
     })
   );
 
@@ -105,6 +122,18 @@ export function createApp() {
 
   // Make io accessible to controllers (e.g. orders emit order-updated)
   app.set('io', io);
+
+  // Serve the built React client (single-service deployment: API + UI on the same origin)
+  const clientDist = path.resolve(__dirname, '../../client/dist');
+  if (fs.existsSync(clientDist)) {
+    app.use(express.static(clientDist));
+    // SPA fallback for client-side routes (skip API, seed images and socket.io)
+    app.get(/^(?!\/(?:api|seed-images|socket\.io)(?:\/|$)).*/, (_req, res, next) => {
+      res.sendFile(path.join(clientDist, 'index.html'), (err) => {
+        if (err) next(err);
+      });
+    });
+  }
 
   app.use(notFoundHandler);
   app.use(errorHandler);
