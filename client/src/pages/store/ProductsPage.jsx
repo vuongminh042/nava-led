@@ -1,11 +1,20 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { SlidersHorizontal, X, Search } from 'lucide-react';
+import { SlidersHorizontal, X, Search, ChevronDown, Check } from 'lucide-react';
 import { api } from '../../lib/api';
 import { getLightColorSwatch } from '../../lib/format';
 import { ProductCard } from '../../components/product/ProductCard';
 import { Breadcrumbs, EmptyState, Pagination, Spinner } from '../../components/ui/Common';
+import { HorizontalSlider } from '../../components/ui/HorizontalSlider';
 import { useRealtime } from '../../hooks/useRealtime';
+
+const SORT_OPTIONS = [
+  { value: 'newest', label: 'Mới nhất' },
+  { value: 'bestseller', label: 'Bán chạy nhất' },
+  { value: 'price_asc', label: 'Giá tăng dần' },
+  { value: 'price_desc', label: 'Giá giảm dần' },
+  { value: 'rating', label: 'Đánh giá cao' },
+];
 
 export function ProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -21,6 +30,16 @@ export function ProductsPage() {
     dimensions: [],
   });
   const [mobileFilter, setMobileFilter] = useState(false);
+  const [sortOpen, setSortOpen] = useState(false);
+  const sortRef = useRef(null);
+
+  useEffect(() => {
+    const onDocClick = (e) => {
+      if (sortRef.current && !sortRef.current.contains(e.target)) setSortOpen(false);
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, []);
 
   const page = Number(searchParams.get('page')) || 1;
   const search = searchParams.get('search') || '';
@@ -309,7 +328,7 @@ export function ProductsPage() {
   );
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-8 lg:px-8">
       <Breadcrumbs
         items={[
           { label: 'Sản phẩm', to: category || search ? '/products' : undefined },
@@ -317,35 +336,60 @@ export function ProductsPage() {
         ]}
       />
 
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-[var(--text-primary)] sm:text-3xl">
+      <div className="mb-4 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-xl font-extrabold text-[var(--text-primary)] sm:text-3xl">
             {activeCategoryObj ? activeCategoryObj.name : search ? `Kết quả cho “${search}”` : 'Tất cả sản phẩm đèn LED'}
           </h1>
-          <p className="mt-1 text-sm text-[var(--text-muted)]">Tìm thấy {total} sản phẩm phù hợp</p>
+          <p className="mt-0.5 text-xs text-[var(--text-muted)] sm:mt-1 sm:text-sm">Tìm thấy {total} sản phẩm phù hợp</p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex w-full items-center gap-2 sm:w-auto sm:gap-2.5">
           <button
             type="button"
             onClick={() => setMobileFilter(true)}
-            className="btn-secondary inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium lg:hidden"
+            className="btn-secondary inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold sm:text-sm lg:hidden"
           >
-            <SlidersHorizontal className="h-4 w-4" />
+            <SlidersHorizontal className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             Bộ lọc
           </button>
 
-          <select
-            value={sort}
-            onChange={(e) => updateParam('sort', e.target.value)}
-            className="input-field w-auto py-2 text-sm"
-          >
-            <option value="newest">Mới nhất</option>
-            <option value="bestseller">Bán chạy nhất</option>
-            <option value="price_asc">Giá tăng dần</option>
-            <option value="price_desc">Giá giảm dần</option>
-            <option value="rating">Đánh giá cao</option>
-          </select>
+          {/* Compact themed custom sort dropdown */}
+          <div ref={sortRef} className="relative flex-1 sm:w-44 sm:flex-none">
+            <button
+              type="button"
+              onClick={() => setSortOpen((v) => !v)}
+              className="btn-secondary flex w-full items-center justify-between gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-semibold sm:text-sm"
+            >
+              <span className="truncate">{SORT_OPTIONS.find((o) => o.value === sort)?.label || 'Mới nhất'}</span>
+              <ChevronDown className={`h-4 w-4 shrink-0 text-[var(--text-muted)] transition ${sortOpen ? 'rotate-180' : ''}`} />
+            </button>
+            {sortOpen && (
+              <div className="surface absolute right-0 top-full z-30 mt-1.5 w-full min-w-[168px] overflow-hidden rounded-xl p-1 shadow-xl">
+                {SORT_OPTIONS.map((opt) => {
+                  const active = sort === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => {
+                        updateParam('sort', opt.value);
+                        setSortOpen(false);
+                      }}
+                      className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition sm:text-sm ${
+                        active
+                          ? 'bg-[var(--accent-soft)] font-semibold text-[var(--accent-text)]'
+                          : 'text-[var(--text-secondary)] hover:bg-[var(--bg-muted)]'
+                      }`}
+                    >
+                      <span>{opt.label}</span>
+                      {active && <Check className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -354,7 +398,7 @@ export function ProductsPage() {
         <aside className="surface hidden h-fit rounded-2xl p-5 lg:block">{filterPanel}</aside>
 
         {/* Product grid */}
-        <div>
+        <div className="min-w-0">
           {loading ? (
             <Spinner />
           ) : products.length === 0 ? (
@@ -370,11 +414,16 @@ export function ProductsPage() {
             />
           ) : (
             <>
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              <HorizontalSlider
+                subtitle={products.length > 2 ? 'Vuốt ngang hoặc bấm mũi tên để xem thêm' : undefined}
+                itemClassName="w-[calc((100%-0.75rem)/2)] sm:w-[calc((100%-1.25rem)/2)] shrink-0 snap-start"
+                desktopGridClassName="md:grid-cols-2 xl:grid-cols-3"
+                gapClassName="gap-3 sm:gap-5"
+              >
                 {products.map((p) => (
                   <ProductCard key={p._id} product={p} />
                 ))}
-              </div>
+              </HorizontalSlider>
               <Pagination page={page} totalPages={totalPages} onChange={(p) => updateParam('page', p)} />
             </>
           )}

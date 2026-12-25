@@ -63,8 +63,8 @@ export function OrderSuccessPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-      <div className="surface rounded-3xl p-6 text-center sm:p-10">
+    <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-12">
+      <div className="surface rounded-3xl p-5 text-center sm:p-10">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400">
           <CheckCircle2 className="h-9 w-9" />
         </div>

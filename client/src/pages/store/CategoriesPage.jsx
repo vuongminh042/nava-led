@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Lightbulb, RotateCw } from 'lucide-react';
 import { api, getErrorMessage } from '../../lib/api';
 import { Breadcrumbs, EmptyState, Spinner } from '../../components/ui/Common';
+import { HorizontalSlider } from '../../components/ui/HorizontalSlider';
 import { useRealtime } from '../../hooks/useRealtime';
 
 export function CategoriesPage() {
@@ -51,12 +52,18 @@ export function CategoriesPage() {
       ) : categories.length === 0 ? (
         <EmptyState icon={Lightbulb} title="Chưa có danh mục sản phẩm" />
       ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6">
+        <HorizontalSlider
+          subtitle="Vuốt ngang hoặc bấm mũi tên để xem danh mục"
+          itemClassName="w-[calc((100%-0.75rem)/2)] sm:w-[calc((100%-2rem)/3)] shrink-0 snap-start"
+          desktopGridClassName="md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6"
+          gapClassName="gap-3 sm:gap-4"
+          alwaysShowArrows
+        >
           {categories.map((category) => (
             <Link
               key={category._id}
               to={`/products?category=${category.slug}`}
-              className="surface group overflow-hidden rounded-2xl p-2.5 text-center transition hover:-translate-y-0.5 hover:border-[var(--accent)]/50"
+              className="surface group block h-full overflow-hidden rounded-2xl p-2.5 text-center transition hover:-translate-y-0.5 hover:border-[var(--accent)]/50"
             >
               <div className="flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
                 {category.image?.url ? (
@@ -65,16 +72,16 @@ export function CategoriesPage() {
                   <Lightbulb className="h-10 w-10 transition duration-300 group-hover:scale-110" />
                 )}
               </div>
-              <div className="mt-2.5 text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+              <div className="mt-2.5 truncate text-xs font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)] sm:text-sm">
                 {category.name}
               </div>
               {category.description && (
-                <p className="mt-1 line-clamp-2 text-xs text-[var(--text-muted)]">{category.description}</p>
+                <p className="mt-1 line-clamp-2 text-[11px] text-[var(--text-muted)] sm:text-xs">{category.description}</p>
               )}
-              <div className="text-xs text-[var(--text-muted)]">{category.productCount || 0} sản phẩm</div>
+              <div className="mt-0.5 text-[11px] text-[var(--text-muted)] sm:text-xs">{category.productCount || 0} sản phẩm</div>
             </Link>
           ))}
-        </div>
+        </HorizontalSlider>
       )}
     </div>
   );

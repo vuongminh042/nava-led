@@ -6,45 +6,77 @@ const imageObj = z.object({
   alt: z.string().optional().default(''),
 });
 
+const strictName = z
+  .string()
+  .trim()
+  .min(2, 'Họ tên tối thiểu 2 ký tự')
+  .max(80, 'Họ tên tối đa 80 ký tự')
+  .regex(/^[\p{L}\s'-]+$/u, 'Họ tên chỉ được chứa chữ cái, khoảng trắng và dấu gạch nối');
+
+const strictEmail = z
+  .string()
+  .trim()
+  .max(120, 'Email tối đa 120 ký tự')
+  .email('Email không hợp lệ')
+  .refine((v) => !v.includes('..') && !/\s/.test(v), 'Email không hợp lệ');
+
+const optionalVnPhone = z
+  .string()
+  .trim()
+  .transform((v) => v.replace(/[\s.-]/g, ''))
+  .refine((v) => v === '' || /^(0|\+84)(3|5|7|8|9)\d{8}$/.test(v), 'Số điện thoại VN không hợp lệ')
+  .optional()
+  .default('');
+
+const strictPassword = z
+  .string()
+  .min(8, 'Mật khẩu tối thiểu 8 ký tự')
+  .max(64, 'Mật khẩu tối đa 64 ký tự')
+  .refine((v) => !/\s/.test(v), 'Mật khẩu không được chứa khoảng trắng')
+  .refine((v) => /[A-Z]/.test(v), 'Mật khẩu phải có ít nhất 1 chữ in hoa (A-Z)')
+  .refine((v) => /[a-z]/.test(v), 'Mật khẩu phải có ít nhất 1 chữ thường (a-z)')
+  .refine((v) => /\d/.test(v), 'Mật khẩu phải có ít nhất 1 chữ số (0-9)')
+  .refine((v) => /[^A-Za-z0-9\s]/.test(v), 'Mật khẩu phải có ít nhất 1 ký tự đặc biệt');
+
 export const registerSchema = z.object({
-  name: z.string().trim().min(2, 'Họ tên tối thiểu 2 ký tự').max(100),
-  email: z.string().trim().email('Email không hợp lệ'),
-  phone: z.string().trim().optional().default(''),
-  password: z.string().min(6, 'Mật khẩu tối thiểu 6 ký tự').max(100),
+  name: strictName,
+  email: strictEmail,
+  phone: optionalVnPhone,
+  password: strictPassword,
 });
 
 export const verifyEmailSchema = z.object({
-  email: z.string().trim().email('Email không hợp lệ'),
+  email: strictEmail,
   code: z.string().trim().regex(/^\d{6}$/, 'Mã xác nhận phải gồm 6 chữ số'),
 });
 
 export const resendVerificationSchema = z.object({
-  email: z.string().trim().email('Email không hợp lệ'),
+  email: strictEmail,
 });
 
 export const loginSchema = z.object({
-  email: z.string().trim().email('Email không hợp lệ'),
-  password: z.string().min(1, 'Vui lòng nhập mật khẩu'),
+  email: strictEmail,
+  password: z.string().min(1, 'Vui lòng nhập mật khẩu').max(100),
 });
 
 export const forgotPasswordSchema = z.object({
-  email: z.string().trim().email('Email không hợp lệ'),
+  email: strictEmail,
 });
 
 export const resetPasswordSchema = z.object({
   token: z.string().min(10, 'Token không hợp lệ'),
-  password: z.string().min(6, 'Mật khẩu mới tối thiểu 6 ký tự').max(100),
+  password: strictPassword,
 });
 
 export const updateProfileSchema = z.object({
-  name: z.string().trim().min(2).max(100).optional(),
-  phone: z.string().trim().max(20).optional(),
+  name: strictName.optional(),
+  phone: optionalVnPhone.optional(),
   avatar: z.object({ url: z.string(), publicId: z.string().optional().default('') }).optional(),
 });
 
 export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, 'Vui lòng nhập mật khẩu hiện tại'),
-  newPassword: z.string().min(6, 'Mật khẩu mới tối thiểu 6 ký tự').max(100),
+  newPassword: strictPassword,
 });
 
 export const addressSchema = z.object({

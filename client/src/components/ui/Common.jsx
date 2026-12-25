@@ -186,19 +186,19 @@ export function Pagination({ page, totalPages, onChange }) {
 
 export function Breadcrumbs({ items = [] }) {
   return (
-    <nav className="mb-6 flex flex-wrap items-center gap-1.5 text-sm text-[var(--text-muted)]">
-      <Link to="/" className="hover:text-[var(--accent)]">
+    <nav className="mb-3 flex items-center gap-1.5 overflow-x-auto whitespace-nowrap text-xs text-[var(--text-muted)] no-scrollbar sm:mb-6 sm:flex-wrap sm:text-sm">
+      <Link to="/" className="shrink-0 hover:text-[var(--accent)]">
         Trang chủ
       </Link>
       {items.map((item, idx) => (
-        <span key={idx} className="inline-flex items-center gap-1.5">
+        <span key={idx} className="inline-flex shrink-0 items-center gap-1.5">
           <span>/</span>
           {item.to ? (
             <Link to={item.to} className="hover:text-[var(--accent)]">
               {item.label}
             </Link>
           ) : (
-            <span className="font-medium text-[var(--text-primary)]">{item.label}</span>
+            <span className="max-w-[200px] truncate font-medium text-[var(--text-primary)] sm:max-w-none">{item.label}</span>
           )}
         </span>
       ))}

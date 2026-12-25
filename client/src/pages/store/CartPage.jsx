@@ -82,21 +82,23 @@ export function CartPage() {
         {/* Items */}
         <div className="surface divide-y divide-[var(--border-subtle)] rounded-2xl">
           {items.map((item) => (
-            <div key={`${item.productId}-${item.variantId}`} className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
-              <Link to={`/products/${item.slug}`} className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-[var(--bg-muted)]">
-                <img src={item.image} alt={item.name} className="h-full w-full object-cover" />
-              </Link>
-
-              <div className="min-w-0 flex-1">
-                <Link to={`/products/${item.slug}`} className="text-sm font-bold text-[var(--text-primary)] hover:text-[var(--accent)]">
-                  {item.name}
+            <div key={`${item.productId}-${item.variantId}`} className="flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
+              <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center sm:gap-4">
+                <Link to={`/products/${item.slug}`} className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-[var(--bg-muted)] sm:h-24 sm:w-24">
+                  <img src={item.image} alt={item.name} className="h-full w-full object-cover" />
                 </Link>
-                <div className="mt-1 flex flex-wrap gap-1.5 text-xs text-[var(--text-muted)]">
-                  <span className="rounded bg-[var(--bg-muted)] px-1.5 py-0.5">{item.lightColor}</span>
-                  <span className="rounded bg-[var(--bg-muted)] px-1.5 py-0.5">{item.wattage}</span>
-                  <span className="rounded bg-[var(--bg-muted)] px-1.5 py-0.5">{item.dimensions}</span>
+
+                <div className="min-w-0 flex-1">
+                  <Link to={`/products/${item.slug}`} className="line-clamp-2 text-sm font-bold text-[var(--text-primary)] hover:text-[var(--accent)]">
+                    {item.name}
+                  </Link>
+                  <div className="mt-1 flex flex-wrap gap-1 text-[11px] text-[var(--text-muted)] sm:gap-1.5 sm:text-xs">
+                    <span className="rounded bg-[var(--bg-muted)] px-1.5 py-0.5">{item.lightColor}</span>
+                    <span className="rounded bg-[var(--bg-muted)] px-1.5 py-0.5">{item.wattage}</span>
+                    <span className="rounded bg-[var(--bg-muted)] px-1.5 py-0.5">{item.dimensions}</span>
+                  </div>
+                  <div className="mt-1.5 text-sm font-bold text-[var(--accent)]">{formatVND(item.unitPrice)}</div>
                 </div>
-                <div className="mt-2 text-sm font-bold text-[var(--accent)]">{formatVND(item.unitPrice)}</div>
               </div>
 
               <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">

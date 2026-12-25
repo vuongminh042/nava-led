@@ -53,7 +53,7 @@ export function AdminLayout() {
             </span>
           )}
           <div>
-            <div className="text-sm font-extrabold leading-none text-[var(--text-primary)]">{settings.storeName || 'LuminaLED'}</div>
+            <div className="text-sm font-extrabold leading-none text-[var(--text-primary)]">{settings.storeName || 'NAVA LED'}</div>
             <div className="text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">Admin Panel</div>
           </div>
         </Link>

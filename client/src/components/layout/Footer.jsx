@@ -6,10 +6,10 @@ export function Footer() {
   const { settings } = useSettings();
 
   return (
-    <footer className="mt-16 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] no-print">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
-          <div>
+    <footer className="mt-12 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] sm:mt-16 no-print">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+        <div className="grid grid-cols-2 gap-8 lg:grid-cols-4 lg:gap-10">
+          <div className="col-span-2 lg:col-span-1">
             <Link to="/" className="flex items-center gap-2.5">
               {settings.logo?.url ? (
                 <img src={settings.logo.url} alt={settings.storeName || 'Logo'} className="h-9 max-w-36 object-contain" />
@@ -44,7 +44,7 @@ export function Footer() {
             </ul>
           </div>
 
-          <div>
+          <div className="col-span-2 lg:col-span-1">
             <h4 className="mb-3 text-sm font-semibold text-[var(--text-primary)]">Liên hệ showroom</h4>
             <ul className="space-y-2.5 text-sm text-[var(--text-muted)]">
               <li className="flex items-start gap-2.5">

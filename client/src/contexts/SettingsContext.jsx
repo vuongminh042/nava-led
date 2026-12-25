@@ -5,7 +5,7 @@ import { useRealtime } from '../hooks/useRealtime';
 const SettingsContext = createContext(null);
 
 const DEFAULT_SETTINGS = {
-  storeName: 'LuminaLED',
+  storeName: 'NAVA LED',
   logo: { url: '', publicId: '' },
   tagline: 'Giải pháp chiếu sáng LED hiện đại cho mọi không gian',
   hotline: '0373256336',

@@ -4,6 +4,7 @@ import { Newspaper, Search } from 'lucide-react';
 import { api } from '../../lib/api';
 import { formatDate } from '../../lib/format';
 import { Breadcrumbs, EmptyState, Pagination, Spinner } from '../../components/ui/Common';
+import { HorizontalSlider } from '../../components/ui/HorizontalSlider';
 import { useRealtime } from '../../hooks/useRealtime';
 
 export function PostsPage() {
@@ -65,12 +66,18 @@ export function PostsPage() {
         <EmptyState icon={Newspaper} title="Chưa có bài viết nào" description="Hãy quay lại sau nhé." />
       ) : (
         <>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <HorizontalSlider
+            subtitle="Vuốt ngang hoặc bấm mũi tên để xem bài viết"
+            itemClassName="w-[78%] shrink-0 snap-start"
+            desktopGridClassName="md:grid-cols-2 lg:grid-cols-3"
+            gapClassName="gap-4 sm:gap-5"
+            alwaysShowArrows
+          >
             {posts.map((post) => (
               <Link
                 key={post._id}
                 to={`/posts/${post.slug}`}
-                className="surface group flex flex-col overflow-hidden rounded-2xl transition hover:-translate-y-0.5 hover:border-[var(--accent)]/50 hover:shadow-lg"
+                className="surface group flex h-full flex-col overflow-hidden rounded-2xl transition hover:-translate-y-0.5 hover:border-[var(--accent)]/50 hover:shadow-lg"
               >
                 <div className="aspect-[16/10] overflow-hidden bg-[var(--bg-muted)]">
                   {post.coverImage?.url ? (
@@ -99,7 +106,7 @@ export function PostsPage() {
                 </div>
               </Link>
             ))}
-          </div>
+          </HorizontalSlider>
           <Pagination page={page} totalPages={totalPages} onChange={setPage} />
         </>
       )}

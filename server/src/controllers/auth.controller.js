@@ -281,9 +281,9 @@ export async function forgotPassword(req, res) {
     const resetUrl = `${env.clientUrl}/reset-password/${rawToken}`;
     const mailResult = await sendMail({
       to: user.email,
-      subject: 'Đặt lại mật khẩu - LuminaLED',
+      subject: 'Đặt lại mật khẩu - NAVA LED',
       text: `Nhấn vào liên kết sau để đặt lại mật khẩu (hiệu lực 30 phút): ${resetUrl}`,
-      html: `<p>Xin chào <strong>${user.name}</strong>,</p><p>Nhấn vào liên kết dưới đây để đặt lại mật khẩu LuminaLED (có hiệu lực trong 30 phút):</p><p><a href="${resetUrl}">${resetUrl}</a></p>`,
+      html: `<p>Xin chào <strong>${user.name}</strong>,</p><p>Nhấn vào liên kết dưới đây để đặt lại mật khẩu NAVA LED (có hiệu lực trong 30 phút):</p><p><a href="${resetUrl}">${resetUrl}</a></p>`,
     });
 
     if (env.isDev && mailResult?.skipped) {

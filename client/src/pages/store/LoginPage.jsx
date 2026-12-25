@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { Lightbulb } from 'lucide-react';
+import { AlertCircle, Lightbulb } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
 import { getErrorMessage } from '../../lib/api';
+import { validateEmailStrict, validatePasswordLogin } from '../../lib/validation';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -11,20 +12,56 @@ export function LoginPage() {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const [form, setForm] = useState({ email: searchParams.get('email') || '', password: '' });
+  const [touched, setTouched] = useState({});
+  const [errors, setErrors] = useState({});
+  const [serverError, setServerError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const validateField = (field, value) => {
+    if (field === 'email') return validateEmailStrict(value);
+    if (field === 'password') return validatePasswordLogin(value);
+    return '';
+  };
+
+  const validateAll = (values = form) => ({
+    email: validateEmailStrict(values.email),
+    password: validatePasswordLogin(values.password),
+  });
+
+  const handleChange = (field, value) => {
+    const updated = { ...form, [field]: value };
+    setForm(updated);
+    if (touched[field]) {
+      setErrors((prev) => ({ ...prev, [field]: validateField(field, value) }));
+    }
+    if (serverError) setServerError('');
+  };
+
+  const handleBlur = (field) => {
+    setTouched((prev) => ({ ...prev, [field]: true }));
+    setErrors((prev) => ({ ...prev, [field]: validateField(field, form[field]) }));
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const fieldErrors = validateAll();
+    setTouched({ email: true, password: true });
+    setErrors(fieldErrors);
+    if (fieldErrors.email || fieldErrors.password) return;
+
     setLoading(true);
+    setServerError('');
     try {
-      await login(form.email, form.password);
+      await login(form.email.trim(), form.password);
       toast.success('Đăng nhập thành công!');
       navigate(location.state?.from || '/', { replace: true });
     } catch (err) {
       if (err.response?.data?.code === 'EMAIL_NOT_VERIFIED') {
-        navigate(`/verify-email?email=${encodeURIComponent(form.email)}`);
+        navigate(`/verify-email?email=${encodeURIComponent(form.email.trim())}`);
       } else {
-        toast.error(getErrorMessage(err));
+        const msg = getErrorMessage(err);
+        setServerError(msg);
+        toast.error(msg);
       }
     } finally {
       setLoading(false);
@@ -32,44 +69,71 @@ export function LoginPage() {
   };
 
   return (
-    <div className="mx-auto flex max-w-md flex-col justify-center px-4 py-14">
-      <div className="surface rounded-3xl p-7 sm:p-8">
+    <div className="mx-auto flex max-w-md flex-col justify-center px-4 py-8 sm:py-14">
+      <div className="surface rounded-3xl p-5 sm:p-8">
         <div className="mb-6 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--accent)] text-white dark:text-slate-950">
             <Lightbulb className="h-6 w-6" />
           </div>
           <h1 className="mt-4 text-2xl font-extrabold text-[var(--text-primary)]">Đăng nhập</h1>
-          <p className="mt-1 text-sm text-[var(--text-muted)]">Chào mừng bạn quay lại LuminaLED</p>
+          <p className="mt-1 text-sm text-[var(--text-muted)]">Chào mừng bạn quay lại NAVA LED</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form noValidate onSubmit={handleSubmit} className="space-y-4">
+          {serverError && (
+            <div className="form-error-banner flex items-start gap-2">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{serverError}</span>
+            </div>
+          )}
+
           <div>
-            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">Email</label>
+            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">Email *</label>
             <input
               type="email"
-              required
+              maxLength={120}
+              autoComplete="email"
               value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              onChange={(e) => handleChange('email', e.target.value)}
+              onBlur={() => handleBlur('email')}
               placeholder="ban@example.com"
-              className="input-field"
+              aria-invalid={Boolean(errors.email)}
+              className={`input-field ${errors.email ? 'input-field-error' : ''}`}
             />
+            {errors.email && (
+              <p className="field-error">
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                {errors.email}
+              </p>
+            )}
           </div>
+
           <div>
             <div className="mb-1 flex items-center justify-between">
-              <label className="text-xs font-medium text-[var(--text-secondary)]">Mật khẩu</label>
+              <label className="text-xs font-medium text-[var(--text-secondary)]">Mật khẩu *</label>
               <Link to="/forgot-password" className="text-xs font-medium text-[var(--accent)] hover:underline">
                 Quên mật khẩu?
               </Link>
             </div>
             <input
               type="password"
-              required
+              maxLength={100}
+              autoComplete="current-password"
               value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
+              onChange={(e) => handleChange('password', e.target.value)}
+              onBlur={() => handleBlur('password')}
               placeholder="••••••••"
-              className="input-field"
+              aria-invalid={Boolean(errors.password)}
+              className={`input-field ${errors.password ? 'input-field-error' : ''}`}
             />
+            {errors.password && (
+              <p className="field-error">
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                {errors.password}
+              </p>
+            )}
           </div>
+
           <button type="submit" disabled={loading} className="btn-primary w-full rounded-xl py-2.5 text-sm font-semibold">
             {loading ? 'Đang đăng nhập...' : 'Đăng nhập'}
           </button>

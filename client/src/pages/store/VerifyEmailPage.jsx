@@ -42,8 +42,8 @@ export function VerifyEmailPage() {
   };
 
   return (
-    <div className="mx-auto max-w-md px-4 py-14">
-      <div className="surface rounded-3xl p-7 sm:p-8">
+    <div className="mx-auto max-w-md px-4 py-8 sm:py-14">
+      <div className="surface rounded-3xl p-5 sm:p-8">
         <div className="mb-6 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]">
             <MailCheck className="h-6 w-6" />

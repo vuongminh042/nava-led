@@ -143,11 +143,11 @@ export function CheckoutPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
       <Breadcrumbs items={[{ label: 'Giỏ hàng', to: '/cart' }, { label: 'Thanh toán' }]} />
-      <h1 className="mb-6 text-2xl font-extrabold text-[var(--text-primary)]">Thanh toán đơn hàng</h1>
+      <h1 className="mb-5 text-xl font-extrabold text-[var(--text-primary)] sm:mb-6 sm:text-2xl">Thanh toán đơn hàng</h1>
 
-      <form onSubmit={handleSubmit} className="grid gap-6 lg:grid-cols-[1fr_400px]">
+      <form onSubmit={handleSubmit} className="grid gap-5 lg:grid-cols-[1fr_400px] lg:gap-6">
         <div className="space-y-6">
           {/* Saved addresses */}
           {user?.addresses?.length > 0 && (

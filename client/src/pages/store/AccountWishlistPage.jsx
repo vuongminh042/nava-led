@@ -3,6 +3,7 @@ import { Heart, Trash2 } from 'lucide-react';
 import { useWishlist } from '../../contexts/WishlistContext';
 import { ProductCard } from '../../components/product/ProductCard';
 import { EmptyState } from '../../components/ui/Common';
+import { HorizontalSlider } from '../../components/ui/HorizontalSlider';
 
 export function AccountWishlistPage() {
   const { items, removeFromWishlist } = useWishlist();
@@ -25,9 +26,15 @@ export function AccountWishlistPage() {
             </Link>
           }/>
       ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <HorizontalSlider
+          subtitle="Vuốt ngang hoặc bấm mũi tên để xem danh sách"
+          itemClassName="w-[calc((100%-0.75rem)/2)] sm:w-[calc((100%-1.25rem)/2)] shrink-0 snap-start"
+          desktopGridClassName="md:grid-cols-2 xl:grid-cols-3"
+          gapClassName="gap-3 sm:gap-5"
+          alwaysShowArrows
+        >
           {items.map((p) => (
-            <div key={p._id} className="flex flex-col gap-2">
+            <div key={p._id} className="flex h-full flex-col gap-2">
               <ProductCard product={p} />
               <button
                 type="button"
@@ -39,7 +46,7 @@ export function AccountWishlistPage() {
               </button>
             </div>
           ))}
-        </div>
+        </HorizontalSlider>
       )}
     </div>
   );

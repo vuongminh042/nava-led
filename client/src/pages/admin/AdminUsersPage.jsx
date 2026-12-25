@@ -3,7 +3,7 @@ import { Search, Lock, Unlock, Shield } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api, getErrorMessage } from '../../lib/api';
 import { formatDate, formatVND } from '../../lib/format';
-import { Pagination, Spinner } from '../../components/ui/Common';
+import { Pagination, Spinner, Modal } from '../../components/ui/Common';
 import { useRealtime } from '../../hooks/useRealtime';
 
 export function AdminUsersPage() {
@@ -12,6 +12,7 @@ export function AdminUsersPage() {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [previewUser, setPreviewUser] = useState(null);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -66,9 +67,10 @@ export function AdminUsersPage() {
         <Spinner />
       ) : (
         <div className="surface overflow-x-auto rounded-2xl">
-          <table className="w-full min-w-[780px] text-left text-sm">
+          <table className="w-full min-w-[840px] text-left text-sm">
             <thead className="border-b border-[var(--border-subtle)] bg-[var(--bg-muted)]/60 text-xs uppercase text-[var(--text-muted)]">
               <tr>
+                <th className="px-4 py-3">Avatar</th>
                 <th className="px-4 py-3">Người dùng</th>
                 <th className="px-4 py-3">SĐT</th>
                 <th className="px-4 py-3">Đơn / Chi tiêu</th>
@@ -81,6 +83,22 @@ export function AdminUsersPage() {
             <tbody className="divide-y divide-[var(--border-subtle)]">
               {users.map((u) => (
                 <tr key={u._id} className="hover:bg-[var(--bg-muted)]/40">
+                  <td className="px-4 py-3">
+                    {u.avatar?.url ? (
+                      <button
+                        type="button"
+                        onClick={() => setPreviewUser(u)}
+                        className="block h-10 w-10 overflow-hidden rounded-full border border-[var(--border-subtle)] bg-[var(--bg-muted)] transition hover:scale-105 hover:border-[var(--accent)]"
+                        title="Xem ảnh đại diện"
+                      >
+                        <img src={u.avatar.url} alt={u.name} className="h-full w-full object-cover" />
+                      </button>
+                    ) : (
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--accent-soft)] text-sm font-bold text-[var(--accent-text)]">
+                        {u.name?.charAt(0)?.toUpperCase() || 'U'}
+                      </span>
+                    )}
+                  </td>
                   <td className="px-4 py-3">
                     <div className="font-semibold">{u.name}</div>
                     <div className="text-xs text-[var(--text-muted)]">{u.email}</div>
@@ -137,6 +155,19 @@ export function AdminUsersPage() {
       )}
 
       <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+
+      <Modal open={Boolean(previewUser)} onClose={() => setPreviewUser(null)} title={`Ảnh đại diện — ${previewUser?.name || ''}`}>
+        {previewUser?.avatar?.url && (
+          <div className="flex flex-col items-center gap-3">
+            <img
+              src={previewUser.avatar.url}
+              alt={previewUser.name}
+              className="max-h-[60vh] w-auto rounded-2xl object-contain"
+            />
+            <p className="text-xs text-[var(--text-muted)]">{previewUser.email}</p>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

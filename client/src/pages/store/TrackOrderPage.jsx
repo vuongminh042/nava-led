@@ -75,10 +75,10 @@ export function TrackOrderPage() {
   );
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
       <Breadcrumbs items={[{ label: 'Tra cứu đơn hàng' }]} />
 
-      <div className="surface rounded-3xl p-6 sm:p-8">
+      <div className="surface rounded-3xl p-5 sm:p-8">
         <div className="mb-6 flex items-center gap-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]">
             <PackageSearch className="h-6 w-6" />

@@ -70,18 +70,18 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/85 backdrop-blur-md no-print">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-4 sm:h-16 sm:gap-4 sm:px-6 lg:px-8">
         {/* Logo */}
-        <Link to="/" className="flex shrink-0 items-center gap-2.5">
+        <Link to="/" className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-2.5">
           {settings.logo?.url ? (
-            <img src={settings.logo.url} alt={settings.storeName || 'Logo'} className="h-9 max-w-36 object-contain" />
+            <img src={settings.logo.url} alt={settings.storeName || 'Logo'} className="h-8 max-w-28 object-contain sm:h-9 sm:max-w-36" />
           ) : (
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent)] text-white shadow-sm dark:text-slate-950">
-              <Lightbulb className="h-5 w-5" />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)] text-white shadow-sm dark:text-slate-950 sm:h-9 sm:w-9">
+              <Lightbulb className="h-4 w-4 sm:h-5 sm:w-5" />
             </span>
           )}
-          <span className="text-lg font-extrabold tracking-tight text-[var(--text-primary)]">
-            {settings.storeName || 'LuminaLED'}
+          <span className="truncate text-base font-extrabold tracking-tight text-[var(--text-primary)] sm:text-lg">
+            {settings.storeName || 'NAVA LED'}
           </span>
         </Link>
 
@@ -198,9 +198,17 @@ export function Header() {
                 onClick={() => setUserMenuOpen((v) => !v)}
                 className="inline-flex h-9 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent)]"
               >
-                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-xs font-bold text-[var(--accent-text)]">
-                  {user.name?.charAt(0)?.toUpperCase() || 'U'}
-                </span>
+                {user.avatar?.url ? (
+                  <img
+                    src={user.avatar.url}
+                    alt={user.name || 'Avatar'}
+                    className="h-6 w-6 shrink-0 rounded-full object-cover"
+                  />
+                ) : (
+                  <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-xs font-bold text-[var(--accent-text)]">
+                    {user.name?.charAt(0)?.toUpperCase() || 'U'}
+                  </span>
+                )}
                 <span className="hidden max-w-28 truncate xl:inline">{user.name}</span>
               </button>
 

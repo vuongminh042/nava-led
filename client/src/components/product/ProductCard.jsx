@@ -19,7 +19,7 @@ export function ProductCard({ product }) {
   const imageUrl = product.images?.[0]?.url;
 
   return (
-    <div className="surface group relative flex flex-col overflow-hidden rounded-2xl transition duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)]/50 hover:shadow-lg">
+    <div className="surface group relative flex h-full flex-col overflow-hidden rounded-2xl transition duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)]/50 hover:shadow-lg">
       {/* Image */}
       <Link to={`/products/${product.slug}`} className="relative aspect-square overflow-hidden bg-[var(--bg-muted)]">
         {imageUrl ? (
@@ -64,15 +64,15 @@ export function ProductCard({ product }) {
       </Link>
 
       {/* Info */}
-      <div className="flex flex-1 flex-col p-4">
-        <div className="mb-1 flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        <div className="mb-1 flex items-center justify-between gap-1.5 text-[11px] text-[var(--text-muted)] sm:gap-2 sm:text-xs">
           <span className="truncate">{product.category?.name || 'Đèn LED'}</span>
-          {product.brand?.name && <span className="shrink-0 font-medium">{product.brand.name}</span>}
+          {product.brand?.name && <span className="hidden shrink-0 font-medium sm:inline">{product.brand.name}</span>}
         </div>
 
         <Link
           to={`/products/${product.slug}`}
-          className="line-clamp-2 text-sm font-semibold text-[var(--text-primary)] transition hover:text-[var(--accent)]"
+          className="line-clamp-2 text-xs font-semibold text-[var(--text-primary)] transition hover:text-[var(--accent)] sm:text-sm"
         >
           {product.name}
         </Link>
@@ -105,15 +105,15 @@ export function ProductCard({ product }) {
           </div>
         )}
 
-        <div className="mt-auto flex items-end justify-between gap-2 pt-3">
-          <div>
-            <div className="text-base font-bold text-[var(--accent)]">
+        <div className="mt-auto flex items-end justify-between gap-1.5 pt-2.5 sm:gap-2 sm:pt-3">
+          <div className="min-w-0">
+            <div className="truncate text-sm font-bold text-[var(--accent)] sm:text-base">
               {formatVND(salePrice || product.minPrice || price)}
             </div>
             {salePrice ? (
-              <div className="text-xs text-[var(--text-muted)] line-through">{formatVND(price)}</div>
+              <div className="text-[11px] text-[var(--text-muted)] line-through sm:text-xs">{formatVND(price)}</div>
             ) : product.maxPrice > product.minPrice ? (
-              <div className="text-[11px] text-[var(--text-muted)]">Đến {formatVND(product.maxPrice)}</div>
+              <div className="truncate text-[10px] text-[var(--text-muted)] sm:text-[11px]">Đến {formatVND(product.maxPrice)}</div>
             ) : null}
           </div>
 
@@ -122,9 +122,9 @@ export function ProductCard({ product }) {
             disabled={!defaultVariant || defaultVariant.stock <= 0}
             onClick={() => defaultVariant && addItem(product, defaultVariant, 1)}
             title="Thêm nhanh vào giỏ hàng"
-            className="btn-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+            className="btn-primary flex h-8 w-8 shrink-0 items-center justify-center rounded-xl sm:h-9 sm:w-9"
           >
-            <ShoppingCart className="h-4 w-4" />
+            <ShoppingCart className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           </button>
         </div>
       </div>
