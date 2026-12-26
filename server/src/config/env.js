@@ -18,6 +18,17 @@ export const env = {
     apiSecret: process.env.CLOUDINARY_API_SECRET || '',
     folder: process.env.CLOUDINARY_FOLDER || 'luminaled',
   },
+  emailApi: {
+    // 'brevo' | 'resend' | 'mailjet' (Render gói free chặn cổng SMTP 465/587 nên phải gửi qua HTTP API)
+    provider: (process.env.EMAIL_PROVIDER || '').trim().toLowerCase(),
+    brevoApiKey: process.env.BREVO_API_KEY || '',
+    resendApiKey: process.env.RESEND_API_KEY || '',
+    mailjetApiKey: process.env.MAILJET_API_KEY || '',
+    mailjetApiSecret: process.env.MAILJET_API_SECRET || '',
+  },
+  // Chế độ thử nghiệm: khi chưa cấu hình được dịch vụ email, nội dung mail (OTP/link đặt lại)
+  // được ghi vào log server thay vì trả lỗi 503. KHÔNG bật khi đã bán hàng thật.
+  emailLogFallback: process.env.EMAIL_LOG_FALLBACK === 'true',
   smtp: {
     host: process.env.SMTP_HOST || '',
     port: Number(process.env.SMTP_PORT) || 587,

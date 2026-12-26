@@ -2,6 +2,7 @@ import { env } from './config/env.js';
 import { connectDB } from './config/db.js';
 import { configureCloudinary, isCloudinaryConfigured } from './config/cloudinary.js';
 import { createApp } from './app.js';
+import { mailerStatus } from './utils/mailer.js';
 
 async function bootstrap() {
   await connectDB();
@@ -12,6 +13,8 @@ async function bootstrap() {
   } else {
     console.log('[Cloudinary] Not configured yet — add credentials in server/.env to enable uploads.');
   }
+
+  console.log(`[Mailer] ${mailerStatus()}`);
 
   const { server } = createApp();
   server.listen(env.port, () => {

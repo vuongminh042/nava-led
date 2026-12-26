@@ -32,6 +32,20 @@ services:
         value: 15m
       - key: JWT_REFRESH_EXPIRES
         value: 7d
+      # Render (gói free) chặn cổng SMTP 465/587 nên production gửi email qua HTTP API (HTTPS 443).
+      # Chọn 1 trong 3 nhà cung cấp miễn phí: mailjet (6.000 mail/tháng) | brevo (300 mail/ngày) | resend (cần verify domain)
+      - key: EMAIL_PROVIDER
+        value: mailjet
+      # Dán API key Mailjet (Settings → API Key Management) vào tab Environment trên Render Dashboard.
+      - key: MAILJET_API_KEY
+        sync: false
+      - key: MAILJET_API_SECRET
+        sync: false
+      # Nếu đổi sang Brevo: EMAIL_PROVIDER=brevo + BREVO_API_KEY
+      # Nếu đổi sang Resend: EMAIL_PROVIDER=resend + RESEND_API_KEY
+      - key: SMTP_FROM
+        value: "NAVALED <vuongchiminh866@gmail.com>"
+      # SMTP chỉ dùng được ở local (hoặc khi nâng lên gói trả phí của Render).
       - key: SMTP_HOST
         value: smtp.gmail.com
       - key: SMTP_PORT
@@ -40,7 +54,5 @@ services:
         value: vuongchiminh866@gmail.com
       - key: SMTP_PASS
         sync: false
-      - key: SMTP_FROM
-        value: "NAVALED <vuongchiminh866@gmail.com>"
       - key: CLIENT_URL
         value: https://nava-led.onrender.com

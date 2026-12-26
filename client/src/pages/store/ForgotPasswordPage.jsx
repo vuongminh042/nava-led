@@ -25,12 +25,19 @@ export function ForgotPasswordPage() {
     setServerError('');
     setMessage('');
     try {
-      const { data } = await api.post('/auth/forgot-password', { email: email.trim() });
+      const { data } = await api.post(
+        '/auth/forgot-password',
+        { email: email.trim() },
+        { timeout: 25000 }
+      );
       setMessage(data.message);
       if (data.devResetLink) setDevResetLink(data.devResetLink);
       toast.success('Đã gửi yêu cầu đặt lại mật khẩu');
     } catch (e2) {
-      const msg = getErrorMessage(e2);
+      const msg =
+        e2?.code === 'ECONNABORTED'
+          ? 'Máy chủ phản hồi quá lâu. Vui lòng thử lại sau ít phút.'
+          : getErrorMessage(e2);
       setServerError(msg);
       toast.error(msg);
     } finally {

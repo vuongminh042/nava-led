@@ -279,12 +279,26 @@ export async function forgotPassword(req, res) {
     await user.save();
 
     const resetUrl = `${env.clientUrl}/reset-password/${rawToken}`;
-    const mailResult = await sendMail({
-      to: user.email,
-      subject: 'Đặt lại mật khẩu - NAVA LED',
-      text: `Nhấn vào liên kết sau để đặt lại mật khẩu (hiệu lực 30 phút): ${resetUrl}`,
-      html: `<p>Xin chào <strong>${user.name}</strong>,</p><p>Nhấn vào liên kết dưới đây để đặt lại mật khẩu NAVA LED (có hiệu lực trong 30 phút):</p><p><a href="${resetUrl}">${resetUrl}</a></p>`,
-    });
+    let mailResult;
+    try {
+      mailResult = await sendMail({
+        to: user.email,
+        subject: 'Đặt lại mật khẩu - NAVA LED',
+        text: `Nhấn vào liên kết sau để đặt lại mật khẩu (hiệu lực 30 phút): ${resetUrl}`,
+        html: `<p>Xin chào <strong>${user.name}</strong>,</p><p>Nhấn vào liên kết dưới đây để đặt lại mật khẩu NAVA LED (có hiệu lực trong 30 phút):</p><p><a href="${resetUrl}">${resetUrl}</a></p>`,
+      });
+    } catch (error) {
+      // Không để request treo vô hạn khi dịch vụ email lỗi/timeout
+      console.error('[FORGOT PASSWORD] Gửi email thất bại:', error?.message || error);
+      user.resetPasswordTokenHash = null;
+      user.resetPasswordExpiresAt = null;
+      await user.save();
+      const mailError = new Error(
+        'Không thể gửi email đặt lại mật khẩu lúc này. Vui lòng thử lại sau ít phút.'
+      );
+      mailError.statusCode = 503;
+      throw mailError;
+    }
 
     if (env.isDev && mailResult?.skipped) {
       devResetLink = resetUrl;

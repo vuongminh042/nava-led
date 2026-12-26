@@ -27,7 +27,18 @@ Hệ thống thương mại điện tử bán đèn LED xây dựng bằng **Mon
    CLOUDINARY_FOLDER=luminaled
    ```
    > Lưu ý: khi chưa điền 3 khóa Cloudinary, các API upload ảnh sẽ trả mã `503` và Admin UI sẽ hiện cảnh báo nhắc cấu hình rõ ràng.
-   > Để gửi OTP xác nhận đăng ký và email đặt lại mật khẩu, hãy cấu hình SMTP. Khi chạy development không có SMTP, mã OTP/link đặt lại được hiển thị trong giao diện phát triển.
+   > Để gửi OTP xác nhận đăng ký và email đặt lại mật khẩu, hãy cấu hình SMTP (local) hoặc email HTTP API. Khi chạy development không có SMTP, mã OTP/link đặt lại được hiển thị trong giao diện phát triển.
+   >
+   > **Deploy lên Render (gói free):** Render chặn outbound các cổng `465`/`587` (và `25` trên mọi gói) nên SMTP sẽ bị treo tới lúc timeout. Hãy dùng HTTP API (cổng 443), chọn 1 trong 3 nhà cung cấp miễn phí:
+   > - `EMAIL_PROVIDER=mailjet` + `MAILJET_API_KEY` + `MAILJET_API_SECRET` — free 6.000 mail/tháng (200/ngày), chỉ cần verify địa chỉ gửi (đang là mặc định trong `render.yaml`).
+   > - `EMAIL_PROVIDER=brevo` + `BREVO_API_KEY` — free 300 mail/ngày, tài khoản phải được Brevo duyệt trước khi gửi.
+   > - `EMAIL_PROVIDER=resend` + `RESEND_API_KEY` — free 3.000 mail/tháng (100/ngày), cần verify tên miền.
+   >
+   > Địa chỉ gửi lấy từ `SMTP_FROM="NAVALED <email_đã_verify>"`.
+   >
+   > **Production (Render):** cần dán `BREVO_API_KEY` vào tab Environment của service (secret). Khi thiếu key, API gửi mail sẽ trả `503` kèm thông báo "thiếu BREVO_API_KEY" và log khởi động in `[Mailer] EMAIL_PROVIDER=brevo nhưng thiếu BREVO_API_KEY`.
+   >
+   > **Chế độ thử nghiệm (không bắt buộc, chỉ khi chưa có tài khoản Brevo):** đặt `EMAIL_LOG_FALLBACK=true` → nội dung mail (mã OTP, link đặt lại mật khẩu) được ghi vào **Logs** của server (`[MAILER LOG FALLBACK] ...`) thay vì gửi đi. Nhớ tắt khi bán hàng thật.
 
 3. **Tạo dữ liệu mẫu (Seed):**
    ```bash
