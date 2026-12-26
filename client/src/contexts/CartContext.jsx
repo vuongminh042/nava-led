@@ -78,7 +78,17 @@ export function CartProvider({ children }) {
       // ignore
     }
   }, [user]);
-  useRealtime(['cart'], reloadCart);
+  useRealtime(['cart', 'products'], reloadCart);
+
+  // Realtime: đồng bộ giỏ của khách chưa đăng nhập giữa các tab (localStorage 'storage' event)
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key !== GUEST_KEY) return;
+      setItems(loadGuestCart());
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   const addItem = async (product, variant, quantity = 1) => {
     if (!product || !variant) return;

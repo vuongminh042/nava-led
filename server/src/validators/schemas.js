@@ -47,7 +47,8 @@ export const registerSchema = z.object({
 
 export const verifyEmailSchema = z.object({
   email: strictEmail,
-  code: z.string().trim().regex(/^\d{6}$/, 'Mã xác nhận phải gồm 6 chữ số'),
+  // Bước xác nhận email đã được tắt (đăng ký xong dùng ngay) — giữ endpoint cũ cho tương thích
+  code: z.string().trim().optional(),
 });
 
 export const resendVerificationSchema = z.object({
@@ -83,7 +84,7 @@ export const addressSchema = z.object({
   fullName: z.string().trim().min(2, 'Vui lòng nhập họ tên người nhận'),
   phone: z.string().trim().min(8, 'Số điện thoại không hợp lệ').max(20),
   province: z.string().trim().min(1, 'Vui lòng nhập tỉnh/thành phố'),
-  district: z.string().trim().min(1, 'Vui lòng nhập quận/huyện'),
+  district: z.string().trim().optional().default(''),
   ward: z.string().trim().min(1, 'Vui lòng nhập phường/xã'),
   street: z.string().trim().min(2, 'Vui lòng nhập số nhà/tên đường'),
   isDefault: z.boolean().optional().default(false),
@@ -181,7 +182,7 @@ export const createOrderSchema = z.object({
     phone: z.string().trim().min(8, 'Số điện thoại không hợp lệ').max(20),
     email: z.string().trim().email('Email không hợp lệ').or(z.literal('')).optional().default(''),
     province: z.string().trim().min(1, 'Vui lòng nhập tỉnh/thành phố'),
-    district: z.string().trim().min(1, 'Vui lòng nhập quận/huyện'),
+    district: z.string().trim().optional().default(''),
     ward: z.string().trim().min(1, 'Vui lòng nhập phường/xã'),
     street: z.string().trim().min(2, 'Vui lòng nhập địa chỉ cụ thể'),
   }),
@@ -191,7 +192,7 @@ export const createOrderSchema = z.object({
 });
 
 export const updateOrderStatusSchema = z.object({
-  status: z.enum(['pending', 'confirmed', 'shipping', 'completed', 'cancelled']).optional(),
+  status: z.enum(['pending', 'confirmed', 'transit', 'shipping', 'completed', 'cancelled']).optional(),
   paymentStatus: z.enum(['pending', 'paid', 'refunded']).optional(),
   note: z.string().trim().max(300).optional(),
 });

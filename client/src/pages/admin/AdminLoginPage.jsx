@@ -37,7 +37,7 @@ export function AdminLoginPage() {
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--accent)] text-white dark:text-slate-950">
             <Shield className="h-6 w-6" />
           </div>
-          <h1 className="mt-4 text-2xl font-extrabold text-[var(--text-primary)]">Quản trị LuminaLED</h1>
+          <h1 className="mt-4 text-2xl font-extrabold text-[var(--text-primary)]">Quản trị NAVA LED</h1>
           <p className="mt-1 text-sm text-[var(--text-muted)]">Đăng nhập bằng tài khoản quản trị viên</p>
         </div>
 
@@ -49,7 +49,7 @@ export function AdminLoginPage() {
               required
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
-              placeholder="admin@luminaled.vn"
+              placeholder="admin@navaled.vn"
               className="input-field"
             />
           </div>
@@ -68,10 +68,6 @@ export function AdminLoginPage() {
             {loading ? 'Đang xác thực...' : 'Đăng nhập Admin'}
           </button>
         </form>
-
-        <div className="mt-5 rounded-xl bg-[var(--bg-muted)] p-3 text-xs text-[var(--text-muted)]">
-          <strong>Tài khoản demo admin:</strong> <code>admin@luminaled.vn</code> / <code>Admin@123</code>
-        </div>
 
         <Link to="/" className="mt-5 flex items-center justify-center gap-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--accent)]">
           <Lightbulb className="h-3.5 w-3.5" /> Quay về cửa hàng

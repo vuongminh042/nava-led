@@ -2,13 +2,16 @@ import { useState } from 'react';
 import { MapPin, Plus, Trash2, Edit2, AlertTriangle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api, getErrorMessage } from '../../lib/api';
+import { formatAddress } from '../../lib/format';
 import { useAuth } from '../../contexts/AuthContext';
+import { useRealtime } from '../../hooks/useRealtime';
 import { ConfirmDialog, EmptyState, Modal } from '../../components/ui/Common';
+import { AddressLocationFields } from '../../components/ui/AddressLocationFields';
 
 const EMPTY = { fullName: '', phone: '', province: '', district: '', ward: '', street: '', isDefault: false };
 
 export function AccountAddressesPage() {
-  const { user, setUser } = useAuth();
+  const { user, setUser, refreshUser } = useAuth();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY);
@@ -17,6 +20,9 @@ export function AccountAddressesPage() {
   const [deleting, setDeleting] = useState(false);
 
   const addresses = user?.addresses || [];
+
+  // Realtime: địa chỉ thay đổi từ thiết bị/tab khác -> đồng bộ lại danh sách
+  useRealtime(['users'], refreshUser);
 
   const openNew = () => {
     setEditingId(null);
@@ -42,9 +48,10 @@ export function AccountAddressesPage() {
     e.preventDefault();
     setSaving(true);
     try {
+      const payload = { ...form, district: form.district || '' };
       const res = editingId
-        ? await api.put(`/users/addresses/${editingId}`, form)
-        : await api.post('/users/addresses', form);
+        ? await api.put(`/users/addresses/${editingId}`, payload)
+        : await api.post('/users/addresses', payload);
       setUser({ ...user, addresses: res.data.addresses });
       setModalOpen(false);
       toast.success(editingId ? 'Đã cập nhật địa chỉ' : 'Đã thêm địa chỉ mới');
@@ -113,9 +120,7 @@ export function AccountAddressesPage() {
                   </button>
                 </div>
               </div>
-              <p className="mt-3 text-sm text-[var(--text-secondary)]">
-                {addr.street}, {addr.ward}, {addr.district}, {addr.province}
-              </p>
+              <p className="mt-3 text-sm text-[var(--text-secondary)]">{formatAddress(addr)}</p>
             </div>
           ))}
         </div>
@@ -131,18 +136,11 @@ export function AccountAddressesPage() {
             <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">Số điện thoại *</label>
             <input required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="input-field" />
           </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">Tỉnh / Thành phố *</label>
-            <input required value={form.province} onChange={(e) => setForm({ ...form, province: e.target.value })} className="input-field" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">Quận / Huyện *</label>
-            <input required value={form.district} onChange={(e) => setForm({ ...form, district: e.target.value })} className="input-field" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">Phường / Xã *</label>
-            <input required value={form.ward} onChange={(e) => setForm({ ...form, ward: e.target.value })} className="input-field" />
-          </div>
+          <AddressLocationFields
+            province={form.province}
+            ward={form.ward}
+            onChange={(patch) => setForm((prev) => ({ ...prev, ...patch }))}
+          />
           <div>
             <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">Số nhà / Đường *</label>
             <input required value={form.street} onChange={(e) => setForm({ ...form, street: e.target.value })} className="input-field" />

@@ -11,10 +11,6 @@ import {
   verifyRefreshToken,
 } from '../utils/tokens.js';
 
-const EMAIL_VERIFICATION_TTL_MS = 10 * 60 * 1000;
-const EMAIL_VERIFICATION_RESEND_DELAY_MS = 60 * 1000;
-const MAX_EMAIL_VERIFICATION_ATTEMPTS = 5;
-
 function publicUser(user) {
   return {
     _id: user._id,
@@ -34,130 +30,61 @@ function hashToken(token) {
   return crypto.createHash('sha256').update(token).digest('hex');
 }
 
-function hashEmailVerificationCode(code) {
-  return crypto.createHmac('sha256', env.jwtAccessSecret).update(code).digest('hex');
-}
-
-async function sendEmailVerificationCode(user) {
-  const code = crypto.randomInt(100000, 1000000).toString();
-  user.emailVerificationCodeHash = hashEmailVerificationCode(code);
-  user.emailVerificationExpiresAt = new Date(Date.now() + EMAIL_VERIFICATION_TTL_MS);
-  user.emailVerificationAttempts = 0;
-  user.emailVerificationSentAt = new Date();
+// Cấp phiên đăng nhập (access token + refresh cookie) — dùng chung cho login/register/adminLogin
+async function issueSession(user, res) {
+  const accessToken = signAccessToken(user);
+  const refreshToken = signRefreshToken(user);
+  user.refreshTokenHash = hashToken(refreshToken);
   await user.save();
 
-  let mailResult;
-  try {
-    mailResult = await sendMail({
-      to: user.email,
-      subject: 'Xác nhận email - LuminaLED',
-      text: `Mã xác nhận email LuminaLED của bạn là ${code}. Mã có hiệu lực trong 10 phút.`,
-      html: `<p>Mã xác nhận email LuminaLED của bạn là:</p><p style="font-size:28px;font-weight:bold;letter-spacing:8px">${code}</p><p>Mã có hiệu lực trong 10 phút. Nếu bạn không yêu cầu đăng ký, hãy bỏ qua email này.</p>`,
-    });
-  } catch (error) {
-    user.emailVerificationCodeHash = null;
-    user.emailVerificationExpiresAt = null;
-    user.emailVerificationAttempts = 0;
-    user.emailVerificationSentAt = null;
-    await user.save();
-    throw error;
-  }
-
-  return env.isDev && mailResult?.skipped ? code : undefined;
+  res.cookie(REFRESH_COOKIE_NAME, refreshToken, getRefreshCookieOptions());
+  return { accessToken, user: publicUser(user) };
 }
 
 export async function register(req, res) {
   const { name, email, phone, password } = req.validated;
   const normalizedEmail = email.toLowerCase();
-  let user = await User.findOne({ email: normalizedEmail });
-  if (user?.emailVerified) {
+  const existing = await User.findOne({ email: normalizedEmail });
+  if (existing) {
     return res.status(409).json({ message: 'Email này đã được đăng ký.' });
   }
 
-  if (!user) {
-    const passwordHash = await bcrypt.hash(password, 10);
-    user = await User.create({
-      name,
-      email: normalizedEmail,
-      phone: phone || '',
-      passwordHash,
-      role: 'user',
-      emailVerified: false,
-    });
-  } else if (
-    user.emailVerificationSentAt &&
-    Date.now() - user.emailVerificationSentAt.getTime() < EMAIL_VERIFICATION_RESEND_DELAY_MS
-  ) {
-    return res.json({
-      message: 'Tài khoản đã đăng ký nhưng email chưa xác nhận. Hãy nhập mã đã gửi hoặc yêu cầu gửi lại.',
-      email: user.email,
-    });
-  }
+  const passwordHash = await bcrypt.hash(password, 10);
+  const user = await User.create({
+    name,
+    email: normalizedEmail,
+    phone: phone || '',
+    passwordHash,
+    role: 'user',
+    emailVerified: true,
+  });
 
-  const devVerificationCode = await sendEmailVerificationCode(user);
+  // Đăng ký xong KHÔNG tự đăng nhập — người dùng chuyển sang trang Đăng nhập để vào hệ thống
   res.status(201).json({
-    message: 'Mã xác nhận đã được gửi đến email của bạn.',
+    message: 'Đăng ký thành công! Vui lòng đăng nhập để tiếp tục.',
     email: user.email,
-    ...(devVerificationCode ? { devVerificationCode } : {}),
   });
 }
 
 export async function verifyEmail(req, res) {
-  const { email, code } = req.validated;
+  const { email } = req.validated;
   const user = await User.findOne({ email: email.toLowerCase() });
   if (!user || user.emailVerified) {
     return res.status(400).json({ message: 'Mã xác nhận không hợp lệ hoặc đã hết hạn.' });
   }
 
-  if (
-    !user.emailVerificationCodeHash ||
-    !user.emailVerificationExpiresAt ||
-    user.emailVerificationExpiresAt <= new Date()
-  ) {
-    return res.status(400).json({ message: 'Mã xác nhận không hợp lệ hoặc đã hết hạn. Hãy gửi mã mới.' });
-  }
-
-  if (user.emailVerificationAttempts >= MAX_EMAIL_VERIFICATION_ATTEMPTS) {
-    return res.status(429).json({ message: 'Bạn đã nhập sai mã quá nhiều lần. Hãy gửi mã xác nhận mới.' });
-  }
-
-  const storedHash = Buffer.from(user.emailVerificationCodeHash, 'hex');
-  const submittedHash = Buffer.from(hashEmailVerificationCode(code), 'hex');
-  if (storedHash.length !== submittedHash.length || !crypto.timingSafeEqual(storedHash, submittedHash)) {
-    user.emailVerificationAttempts += 1;
-    await user.save();
-    return res.status(400).json({ message: 'Mã xác nhận không chính xác.' });
-  }
-
-  user.emailVerified = true;
   user.emailVerificationCodeHash = null;
   user.emailVerificationExpiresAt = null;
   user.emailVerificationAttempts = 0;
   user.emailVerificationSentAt = null;
+  user.emailVerified = true;
   await user.save();
 
   res.json({ message: 'Xác nhận email thành công. Bạn có thể đăng nhập.' });
 }
 
 export async function resendVerification(req, res) {
-  const { email } = req.validated;
-  const user = await User.findOne({ email: email.toLowerCase() });
-  if (!user || user.emailVerified) {
-    return res.json({ message: 'Nếu email chưa xác nhận, mã mới sẽ được gửi đến hộp thư của bạn.' });
-  }
-
-  if (
-    user.emailVerificationSentAt &&
-    Date.now() - user.emailVerificationSentAt.getTime() < EMAIL_VERIFICATION_RESEND_DELAY_MS
-  ) {
-    return res.status(429).json({ message: 'Vui lòng đợi 1 phút trước khi yêu cầu gửi mã mới.' });
-  }
-
-  const devVerificationCode = await sendEmailVerificationCode(user);
-  res.json({
-    message: 'Nếu email chưa xác nhận, mã mới sẽ được gửi đến hộp thư của bạn.',
-    ...(devVerificationCode ? { devVerificationCode } : {}),
-  });
+  res.json({ message: 'Tính năng xác nhận email đã được tắt. Bạn có thể đăng nhập trực tiếp.' });
 }
 
 export async function login(req, res) {
@@ -174,20 +101,9 @@ export async function login(req, res) {
   if (!ok) {
     return res.status(401).json({ message: 'Email hoặc mật khẩu không chính xác.' });
   }
-  if (!user.emailVerified) {
-    return res.status(403).json({
-      message: 'Vui lòng xác nhận email trước khi đăng nhập.',
-      code: 'EMAIL_NOT_VERIFIED',
-    });
-  }
 
-  const accessToken = signAccessToken(user);
-  const refreshToken = signRefreshToken(user);
-  user.refreshTokenHash = hashToken(refreshToken);
-  await user.save();
-
-  res.cookie(REFRESH_COOKIE_NAME, refreshToken, getRefreshCookieOptions());
-  res.json({ accessToken, user: publicUser(user) });
+  const session = await issueSession(user, res);
+  res.json(session);
 }
 
 export async function adminLogin(req, res) {
@@ -204,20 +120,9 @@ export async function adminLogin(req, res) {
   if (!ok) {
     return res.status(401).json({ message: 'Thông tin đăng nhập quản trị không hợp lệ.' });
   }
-  if (!user.emailVerified) {
-    return res.status(403).json({
-      message: 'Vui lòng xác nhận email trước khi đăng nhập.',
-      code: 'EMAIL_NOT_VERIFIED',
-    });
-  }
 
-  const accessToken = signAccessToken(user);
-  const refreshToken = signRefreshToken(user);
-  user.refreshTokenHash = hashToken(refreshToken);
-  await user.save();
-
-  res.cookie(REFRESH_COOKIE_NAME, refreshToken, getRefreshCookieOptions());
-  res.json({ accessToken, user: publicUser(user) });
+  const session = await issueSession(user, res);
+  res.json(session);
 }
 
 export async function refresh(req, res) {

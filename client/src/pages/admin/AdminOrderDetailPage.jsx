@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Printer } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api, getErrorMessage } from '../../lib/api';
-import { formatDateTime, formatVND, ORDER_STATUS, PAYMENT_STATUS } from '../../lib/format';
+import { formatAddress, formatDateTime, formatVND, ORDER_STATUS, PAYMENT_STATUS } from '../../lib/format';
 import { Spinner } from '../../components/ui/Common';
 import { useRealtime } from '../../hooks/useRealtime';
 
@@ -88,7 +88,7 @@ export function AdminOrderDetailPage() {
             <p className="text-sm text-[var(--text-secondary)]">SĐT: {order.shippingAddress?.phone}</p>
             {order.shippingAddress?.email && <p className="text-sm text-[var(--text-secondary)]">Email: {order.shippingAddress.email}</p>}
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              {order.shippingAddress?.street}, {order.shippingAddress?.ward}, {order.shippingAddress?.district}, {order.shippingAddress?.province}
+              {formatAddress(order.shippingAddress)}
             </p>
             {order.note && <p className="mt-2 rounded-lg bg-[var(--bg-muted)] p-2.5 text-xs">Ghi chú: {order.note}</p>}
           </div>

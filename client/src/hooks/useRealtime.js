@@ -38,8 +38,8 @@ export function useRealtime(resources, callback, { debounceMs = 350 } = {}) {
     let timer = null;
 
     const handler = (payload) => {
-      if (!payload?.resource) return;
-      if (!list.includes(payload.resource)) return;
+      const changed = payload?.resources?.length ? payload.resources : [payload?.resource];
+      if (!changed.some((r) => r && list.includes(r))) return;
       clearTimeout(timer);
       timer = setTimeout(() => {
         cbRef.current?.(payload);

@@ -16,7 +16,7 @@ import {
 import { PasswordChecklist } from '../../components/ui/PasswordChecklist';
 
 export function AccountProfilePage() {
-  const { user, setUser } = useAuth();
+  const { user, setUser, refreshUser } = useAuth();
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
 
@@ -55,6 +55,8 @@ export function AccountProfilePage() {
 
   // Realtime: refresh voucher list when coupons change
   useRealtime(['coupons'], loadVouchers);
+  // Realtime: hồ sơ/địa chỉ thay đổi từ thiết bị khác -> đồng bộ lại user
+  useRealtime(['users'], refreshUser);
 
   const handleAvatarUpload = async (e) => {
     const file = e.target.files?.[0];

@@ -5,7 +5,9 @@ const addressSchema = new mongoose.Schema(
     fullName: { type: String, required: true, trim: true },
     phone: { type: String, required: true, trim: true },
     province: { type: String, required: true, trim: true },
-    district: { type: String, required: true, trim: true },
+    // Từ 01/07/2025 Việt Nam bỏ cấp huyện (chỉ còn Tỉnh/Thành phố -> Phường/Xã)
+    // nên district chỉ còn dùng cho dữ liệu cũ, không bắt buộc.
+    district: { type: String, default: '', trim: true },
     ward: { type: String, required: true, trim: true },
     street: { type: String, required: true, trim: true },
     isDefault: { type: Boolean, default: false },

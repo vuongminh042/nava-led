@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, Lightbulb } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
@@ -13,10 +13,12 @@ import {
   validatePhoneVN,
 } from '../../lib/validation';
 import { PasswordChecklist } from '../../components/ui/PasswordChecklist';
+import { TermsCheckbox } from '../../components/ui/TermsCheckbox';
 
 export function RegisterPage() {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -28,6 +30,8 @@ export function RegisterPage() {
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [agreed, setAgreed] = useState(false);
+  const [agreeError, setAgreeError] = useState(false);
 
   const validateField = (field, value, allValues = form) => {
     switch (field) {
@@ -79,7 +83,8 @@ export function RegisterPage() {
     const fieldErrors = validateAll();
     setTouched({ name: true, email: true, phone: true, password: true, confirmPassword: true });
     setErrors(fieldErrors);
-    if (Object.values(fieldErrors).some(Boolean)) return;
+    if (!agreed) setAgreeError(true);
+    if (Object.values(fieldErrors).some(Boolean) || !agreed) return;
 
     setLoading(true);
     setServerError('');
@@ -90,9 +95,11 @@ export function RegisterPage() {
         phone: normalizePhone(form.phone),
         password: form.password,
       });
-      toast.success(result.message || 'Mã xác nhận đã được gửi đến email của bạn.');
-      navigate(`/verify-email?email=${encodeURIComponent(result.email || form.email.trim())}`, {
-        state: { devVerificationCode: result.devVerificationCode },
+      toast.success(result.message || 'Đăng ký thành công! Vui lòng đăng nhập để tiếp tục.');
+      // Chuyển sang trang đăng nhập, điền sẵn email vừa đăng ký
+      navigate(`/login?email=${encodeURIComponent(result.email || form.email.trim())}`, {
+        replace: true,
+        state: { registered: true, from: location.state?.from },
       });
     } catch (err) {
       const details = err.response?.data?.details;
@@ -218,7 +225,27 @@ export function RegisterPage() {
             {renderError('confirmPassword')}
           </div>
 
-          <button type="submit" disabled={loading} className="btn-primary w-full rounded-xl py-2.5 text-sm font-semibold">
+          <div>
+            <TermsCheckbox
+              checked={agreed}
+              onChange={(value) => {
+                setAgreed(value);
+                if (value) setAgreeError(false);
+              }}
+            />
+            {agreeError && !agreed && (
+              <p className="field-error mt-1">
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                Vui lòng đồng ý với Điều khoản sử dụng và Chính sách bảo mật để tiếp tục
+              </p>
+            )}
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading || !agreed}
+            className="btn-primary w-full rounded-xl py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+          >
             {loading ? 'Đang tạo tài khoản...' : 'Đăng ký'}
           </button>
         </form>

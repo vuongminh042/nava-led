@@ -46,6 +46,7 @@ export function AuthProvider({ children }) {
   };
 
   const register = async (payload) => {
+    // Đăng ký tài khoản — chưa đăng nhập, người dùng cần đăng nhập sau khi đăng ký
     const { data } = await api.post('/auth/register', payload);
     return data;
   };

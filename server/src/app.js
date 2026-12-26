@@ -19,10 +19,28 @@ const __dirname = path.dirname(__filename);
 
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
-function resourceFromUrl(url = '') {
+function resourcesFromUrl(url = '') {
   const match = url.match(/^\/api\/([^/?]+)/);
-  if (!match) return null;
-  return match[1].toLowerCase();
+  if (!match) return [];
+  const resource = match[1].toLowerCase();
+  const list = [resource];
+
+  // Một số mutation ảnh hưởng nhiều màn hình khác nhau -> báo thêm resource liên quan
+  // để mọi trang đang mở tự cập nhật theo thời gian thực.
+  if (resource === 'auth' && /^\/api\/auth\/register/i.test(url)) {
+    list.push('users'); // khách đăng ký mới -> danh sách khách hàng + thống kê admin
+  }
+  if (resource === 'reviews') {
+    list.push('products'); // đánh giá mới -> số sao trên danh sách/chi tiết sản phẩm
+  }
+  if (resource === 'orders') {
+    list.push('admin'); // đơn mới/đổi trạng thái -> tồn kho + thống kê dashboard
+  }
+  if (resource === 'coupons') {
+    list.push('orders'); // mã giảm giá thay đổi -> tính lại giỏ/đơn đang xem
+  }
+
+  return list;
 }
 
 export function createApp() {
@@ -108,9 +126,14 @@ export function createApp() {
     if (MUTATING_METHODS.has(req.method)) {
       res.on('finish', () => {
         if (res.statusCode >= 200 && res.statusCode < 300) {
-          const resource = resourceFromUrl(req.originalUrl);
-          if (resource) {
-            io.emit('data-changed', { resource, method: req.method, at: Date.now() });
+          const resources = resourcesFromUrl(req.originalUrl);
+          if (resources.length) {
+            io.emit('data-changed', {
+              resource: resources[0],
+              resources,
+              method: req.method,
+              at: Date.now(),
+            });
           }
         }
       });

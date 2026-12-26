@@ -8,8 +8,10 @@ Hệ thống thương mại điện tử bán đèn LED xây dựng bằng **Mon
 - **Giao diện Sáng / Tối (Light / Dark mode):** chuyển đổi nhanh trên Header/Admin, tự lưu `localStorage` và theo tùy chọn hệ thống.
 - **Thanh toán COD & VietQR:** tự động tạo mã QR chuyển khoản theo đúng số tiền và mã đơn hàng.
 - **Giỏ hàng thông minh:** khách vãng lai lưu `localStorage`, tự đồng bộ & gộp vào MongoDB khi đăng nhập.
-- **Xác thực & phân quyền JWT:** đăng ký cần xác nhận OTP email, Access Token + Refresh Token (HTTP-only cookie), đăng nhập/đăng xuất, hồ sơ cá nhân, quên và đặt lại mật khẩu.
+- **Chọn địa danh Việt Nam:** dropdown Tỉnh/Thành phố → Phường/Xã (cơ cấu 2 cấp sau sáp nhập 07/2025, dữ liệu `provinces.open-api.vn` được server cache 24h qua `/api/locations/*`) dùng ở Sổ địa chỉ và trang Thanh toán.
+- **Xác thực & phân quyền JWT:** đăng ký tài khoản (không cần xác nhận email) rồi đăng nhập để vào hệ thống, Access Token + Refresh Token (HTTP-only cookie), đăng nhập/đăng xuất, hồ sơ cá nhân, quên và đặt lại mật khẩu. Trang Điều khoản sử dụng & Chính sách bảo mật kèm checkbox đồng ý bắt buộc ở form đăng ký/đăng nhập.
 - **Quản trị Admin đầy đủ:** biểu đồ doanh thu (Recharts), CRUD sản phẩm kèm biến thể, danh mục, thương hiệu, đơn hàng & in hóa đơn, mã giảm giá, khách hàng, đánh giá, cài đặt cửa hàng & banner.
+- **Toàn hệ thống chạy thời gian thực (Socket.IO):** mọi thao tác ghi (POST/PUT/PATCH/DELETE) thành công đều phát sự kiện `data-changed` kèm danh sách resource liên quan; trang đang mở tự refetch, không cần F5. Ví dụ: khách đăng ký mới → danh sách khách hàng + biểu đồ admin tự cập nhật; khách đặt hàng → admin thấy đơn ngay và khách thấy trạng thái đổi ngay; admin sửa sản phẩm/giá → danh sách, chi tiết, giỏ hàng, tồn kho cập nhật; cài đặt cửa hàng/banner, mã giảm giá, danh mục, thương hiệu, bài viết, đánh giá, giỏ hàng, yêu thích, địa chỉ/hồ sơ khách đều đồng bộ realtime (kể cả giỏ khách vãng lai giữa các tab qua `storage` event).
 
 ## Cấu hình & Chạy dự án
 

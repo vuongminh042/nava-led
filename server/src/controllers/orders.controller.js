@@ -6,6 +6,16 @@ import { Setting } from '../models/Setting.js';
 import { generateOrderCode } from '../utils/orderCode.js';
 import { escapeRegex } from '../utils/sanitize.js';
 
+// Nhãn tiếng Việt của trạng thái đơn hàng (dùng khi ghi lịch sử trạng thái)
+const STATUS_LABELS = {
+  pending: 'Chờ xác nhận',
+  confirmed: 'Đã xác nhận',
+  transit: 'Đang vận chuyển',
+  shipping: 'Đang giao hàng',
+  completed: 'Hoàn thành',
+  cancelled: 'Đã hủy',
+};
+
 function calculateDiscount(coupon, subtotal) {
   if (!coupon || !coupon.isActive) return 0;
   const now = new Date();
@@ -283,7 +293,7 @@ export async function updateOrderStatusAdmin(req, res) {
     order.status = status;
     order.statusHistory.push({
       status,
-      note: note || `Quản trị viên cập nhật trạng thái sang "${status}"`,
+      note: note || `Quản trị viên cập nhật trạng thái sang "${STATUS_LABELS[status] || status}"`,
     });
     if (status === 'completed' && order.paymentStatus === 'pending' && order.paymentMethod === 'COD') {
       order.paymentStatus = 'paid';

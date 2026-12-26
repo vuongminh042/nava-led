@@ -29,7 +29,8 @@ const orderSchema = new mongoose.Schema(
       phone: { type: String, required: true },
       email: { type: String, default: '' },
       province: { type: String, required: true },
-      district: { type: String, required: true },
+      // Từ 01/07/2025 bỏ cấp huyện — district chỉ giữ cho dữ liệu cũ
+      district: { type: String, default: '' },
       ward: { type: String, required: true },
       street: { type: String, required: true },
     },
@@ -38,7 +39,7 @@ const orderSchema = new mongoose.Schema(
     paymentStatus: { type: String, enum: ['pending', 'paid', 'refunded'], default: 'pending' },
     status: {
       type: String,
-      enum: ['pending', 'confirmed', 'shipping', 'completed', 'cancelled'],
+      enum: ['pending', 'confirmed', 'transit', 'shipping', 'completed', 'cancelled'],
       default: 'pending',
       index: true,
     },

@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import { api, getErrorMessage } from '../../lib/api';
 import { useSettings } from '../../contexts/SettingsContext';
 import { buildVietQrUrl } from '../../lib/vietqr';
-import { formatDateTime, formatVND, ORDER_STATUS, PAYMENT_STATUS } from '../../lib/format';
+import { formatAddress, formatDateTime, formatVND, ORDER_STATUS, PAYMENT_STATUS } from '../../lib/format';
 import { ConfirmDialog, Spinner } from '../../components/ui/Common';
 import { useRealtime } from '../../hooks/useRealtime';
 
@@ -98,7 +98,7 @@ export function AccountOrderDetailPage() {
             <h3 className="mb-2 text-sm font-bold text-[var(--text-primary)]">Địa chỉ nhận hàng</h3>
             <p className="text-sm font-semibold">{order.shippingAddress?.fullName} · {order.shippingAddress?.phone}</p>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              {order.shippingAddress?.street}, {order.shippingAddress?.ward}, {order.shippingAddress?.district}, {order.shippingAddress?.province}
+              {formatAddress(order.shippingAddress)}
             </p>
             {order.note && <p className="mt-2 text-xs text-[var(--text-muted)]">Ghi chú: {order.note}</p>}
           </div>

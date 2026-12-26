@@ -3,6 +3,7 @@ import { Plus, Trash2, CheckCircle2, AlertTriangle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api, getErrorMessage } from '../../lib/api';
 import { useSettings } from '../../contexts/SettingsContext';
+import { useRealtime } from '../../hooks/useRealtime';
 import { ImageUploader } from '../../components/product/ImageUploader';
 
 export function AdminSettingsPage() {
@@ -13,6 +14,9 @@ export function AdminSettingsPage() {
   useEffect(() => {
     setForm(settings);
   }, [settings]);
+
+  // Realtime: cài đặt cửa hàng/banner thay đổi (tab hoặc admin khác) -> đồng bộ lại form
+  useRealtime(['settings'], reloadSettings);
 
   const handleSave = async (e) => {
     e.preventDefault();

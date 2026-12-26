@@ -6,8 +6,9 @@ import { useCart } from '../../contexts/CartContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSettings } from '../../contexts/SettingsContext';
 import { api, getErrorMessage } from '../../lib/api';
-import { formatVND } from '../../lib/format';
+import { formatAddress, formatVND } from '../../lib/format';
 import { Breadcrumbs } from '../../components/ui/Common';
+import { AddressLocationFields } from '../../components/ui/AddressLocationFields';
 
 export function CheckoutPage() {
   const { items, subtotal, clearCart } = useCart();
@@ -168,7 +169,7 @@ export function CheckoutPage() {
                       {addr.fullName} · {addr.phone}
                     </div>
                     <div className="mt-1 text-[var(--text-muted)]">
-                      {addr.street}, {addr.ward}, {addr.district}, {addr.province}
+                      {formatAddress(addr)}
                     </div>
                   </button>
                 ))}
@@ -192,18 +193,11 @@ export function CheckoutPage() {
                 <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">Email (tùy chọn)</label>
                 <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="input-field" />
               </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">Tỉnh / Thành phố *</label>
-                <input required value={form.province} onChange={(e) => setForm({ ...form, province: e.target.value })} className="input-field" />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">Quận / Huyện *</label>
-                <input required value={form.district} onChange={(e) => setForm({ ...form, district: e.target.value })} className="input-field" />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">Phường / Xã *</label>
-                <input required value={form.ward} onChange={(e) => setForm({ ...form, ward: e.target.value })} className="input-field" />
-              </div>
+              <AddressLocationFields
+                province={form.province}
+                ward={form.ward}
+                onChange={(patch) => setForm((prev) => ({ ...prev, ...patch }))}
+              />
               <div>
                 <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">Số nhà, tên đường *</label>
                 <input required value={form.street} onChange={(e) => setForm({ ...form, street: e.target.value })} className="input-field" />

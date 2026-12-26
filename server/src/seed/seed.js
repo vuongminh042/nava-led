@@ -447,8 +447,9 @@ async function seed() {
       statusHistory: [
         { status: 'pending', note: 'Đặt hàng thành công', at: daysAgo(10) },
         { status: 'confirmed', note: 'Đã xác nhận thanh toán VietQR', at: daysAgo(9) },
-        { status: 'shipping', note: 'Đang giao hàng', at: daysAgo(8) },
-        { status: 'completed', note: 'Giao hàng thành công', at: daysAgo(7) },
+        { status: 'transit', note: 'Đơn hàng đang vận chuyển', at: daysAgo(8) },
+        { status: 'shipping', note: 'Đang giao hàng', at: daysAgo(7) },
+        { status: 'completed', note: 'Giao hàng thành công', at: daysAgo(6) },
       ],
       createdAt: daysAgo(10),
     },
@@ -502,6 +503,7 @@ async function seed() {
       statusHistory: [
         { status: 'pending', note: 'Đặt hàng thành công', at: daysAgo(3) },
         { status: 'confirmed', note: 'Đã đóng gói tại kho', at: daysAgo(2) },
+        { status: 'transit', note: 'Đang vận chuyển đến kho giao hàng', at: daysAgo(2) },
         { status: 'shipping', note: 'Đơn vị vận chuyển đang giao', at: daysAgo(1) },
       ],
       createdAt: daysAgo(3),

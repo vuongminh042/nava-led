@@ -22,8 +22,9 @@ import { OrderSuccessPage } from './pages/store/OrderSuccessPage';
 import { TrackOrderPage } from './pages/store/TrackOrderPage';
 import { LoginPage } from './pages/store/LoginPage';
 import { RegisterPage } from './pages/store/RegisterPage';
-import { VerifyEmailPage } from './pages/store/VerifyEmailPage';
 import { ForgotPasswordPage } from './pages/store/ForgotPasswordPage';
+import { TermsPage } from './pages/store/TermsPage';
+import { PrivacyPolicyPage } from './pages/store/PrivacyPolicyPage';
 import { ResetPasswordPage } from './pages/store/ResetPasswordPage';
 import { AccountProfilePage } from './pages/store/AccountProfilePage';
 import { AccountAddressesPage } from './pages/store/AccountAddressesPage';
@@ -113,8 +114,9 @@ export default function App() {
                     <Route path="/posts/:slug" element={<PostDetailPage />} />
                     <Route path="/login" element={<LoginPage />} />
                     <Route path="/register" element={<RegisterPage />} />
-                    <Route path="/verify-email" element={<VerifyEmailPage />} />
                     <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                    <Route path="/dieu-khoan-su-dung" element={<TermsPage />} />
+                    <Route path="/chinh-sach-bao-mat" element={<PrivacyPolicyPage />} />
                     <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
 
                     <Route element={<ProtectedRoute />}>

@@ -41,6 +41,8 @@ export function Footer() {
               <li><Link to="/cart" className="hover:text-[var(--accent)]">Giỏ hàng của tôi</Link></li>
               <li><Link to="/account/orders" className="hover:text-[var(--accent)]">Lịch sử mua hàng</Link></li>
               <li><Link to="/account/wishlist" className="hover:text-[var(--accent)]">Sản phẩm yêu thích</Link></li>
+              <li><Link to="/dieu-khoan-su-dung" className="hover:text-[var(--accent)]">Điều khoản sử dụng</Link></li>
+              <li><Link to="/chinh-sach-bao-mat" className="hover:text-[var(--accent)]">Chính sách bảo mật</Link></li>
             </ul>
           </div>
 

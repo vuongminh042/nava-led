@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
 import { getErrorMessage } from '../../lib/api';
 import { validateEmailStrict, validatePasswordLogin } from '../../lib/validation';
+import { TermsCheckbox } from '../../components/ui/TermsCheckbox';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -16,6 +17,8 @@ export function LoginPage() {
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [agreed, setAgreed] = useState(false);
+  const [agreeError, setAgreeError] = useState(false);
 
   const validateField = (field, value) => {
     if (field === 'email') return validateEmailStrict(value);
@@ -47,7 +50,8 @@ export function LoginPage() {
     const fieldErrors = validateAll();
     setTouched({ email: true, password: true });
     setErrors(fieldErrors);
-    if (fieldErrors.email || fieldErrors.password) return;
+    if (!agreed) setAgreeError(true);
+    if (fieldErrors.email || fieldErrors.password || !agreed) return;
 
     setLoading(true);
     setServerError('');
@@ -56,13 +60,9 @@ export function LoginPage() {
       toast.success('Đăng nhập thành công!');
       navigate(location.state?.from || '/', { replace: true });
     } catch (err) {
-      if (err.response?.data?.code === 'EMAIL_NOT_VERIFIED') {
-        navigate(`/verify-email?email=${encodeURIComponent(form.email.trim())}`);
-      } else {
-        const msg = getErrorMessage(err);
-        setServerError(msg);
-        toast.error(msg);
-      }
+      const msg = getErrorMessage(err);
+      setServerError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -80,6 +80,12 @@ export function LoginPage() {
         </div>
 
         <form noValidate onSubmit={handleSubmit} className="space-y-4">
+          {location.state?.registered && (
+            <div className="rounded-xl bg-emerald-50 p-3 text-xs text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
+              Đăng ký tài khoản thành công! Vui lòng đăng nhập bằng email và mật khẩu vừa tạo.
+            </div>
+          )}
+
           {serverError && (
             <div className="form-error-banner flex items-start gap-2">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -134,7 +140,27 @@ export function LoginPage() {
             )}
           </div>
 
-          <button type="submit" disabled={loading} className="btn-primary w-full rounded-xl py-2.5 text-sm font-semibold">
+          <div>
+            <TermsCheckbox
+              checked={agreed}
+              onChange={(value) => {
+                setAgreed(value);
+                if (value) setAgreeError(false);
+              }}
+            />
+            {agreeError && !agreed && (
+              <p className="field-error mt-1">
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                Vui lòng đồng ý với Điều khoản sử dụng và Chính sách bảo mật để tiếp tục
+              </p>
+            )}
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading || !agreed}
+            className="btn-primary w-full rounded-xl py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+          >
             {loading ? 'Đang đăng nhập...' : 'Đăng nhập'}
           </button>
         </form>

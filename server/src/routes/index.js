@@ -13,6 +13,7 @@ import settingsRoutes from './settings.routes.js';
 import uploadsRoutes from './uploads.routes.js';
 import adminRoutes from './admin.routes.js';
 import postsRoutes from './posts.routes.js';
+import locationsRoutes from './locations.routes.js';
 
 const router = Router();
 
@@ -34,5 +35,6 @@ router.use('/settings', settingsRoutes);
 router.use('/uploads', uploadsRoutes);
 router.use('/admin', adminRoutes);
 router.use('/posts', postsRoutes);
+router.use('/locations', locationsRoutes);
 
 export default router;
