@@ -1,9 +1,27 @@
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Lightbulb, Phone, Mail, MapPin, Clock } from 'lucide-react';
 import { useSettings } from '../../contexts/SettingsContext';
+import { api } from '../../lib/api';
+import { useRealtime } from '../../hooks/useRealtime';
 
 export function Footer() {
   const { settings } = useSettings();
+  const [categories, setCategories] = useState([]);
+
+  const loadCategories = useCallback(() => {
+    api
+      .get('/categories')
+      .then(({ data }) => setCategories(data.items || []))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    loadCategories();
+  }, [loadCategories]);
+
+  // Realtime: refresh footer categories when admin adds/updates/removes a category
+  useRealtime(['categories'], loadCategories);
 
   return (
     <footer className="mt-12 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] sm:mt-16 no-print">
@@ -25,13 +43,21 @@ export function Footer() {
 
           <div>
             <h4 className="mb-3 text-sm font-semibold text-[var(--text-primary)]">Danh mục nổi bật</h4>
-            <ul className="space-y-2 text-sm text-[var(--text-muted)]">
-              <li><Link to="/products?category=den-am-tran" className="hover:text-[var(--accent)]">Đèn âm trần</Link></li>
-              <li><Link to="/products?category=den-roi-ray" className="hover:text-[var(--accent)]">Đèn rọi ray</Link></li>
-              <li><Link to="/products?category=den-tha-trang-tri" className="hover:text-[var(--accent)]">Đèn thả trang trí</Link></li>
-              <li><Link to="/products?category=den-panel-tuyp" className="hover:text-[var(--accent)]">Đèn Panel & Tuýp LED</Link></li>
-              <li><Link to="/products?category=den-ngoai-troi" className="hover:text-[var(--accent)]">Đèn ngoài trời</Link></li>
-            </ul>
+            {categories.length > 0 ? (
+              <ul className="space-y-2 text-sm text-[var(--text-muted)]">
+                {categories.map((c) => (
+                  <li key={c._id}>
+                    <Link to={`/products?category=${c.slug}`} className="hover:text-[var(--accent)]">
+                      {c.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Link to="/products" className="text-sm text-[var(--text-muted)] hover:text-[var(--accent)]">
+                Tất cả sản phẩm
+              </Link>
+            )}
           </div>
 
           <div>

@@ -149,7 +149,7 @@ export function HomePage() {
       <section className="relative z-10 mx-auto -mt-8 max-w-7xl px-4 sm:-mt-10 sm:px-6 lg:px-8">
         <div className="surface led-glow grid grid-cols-2 gap-3 rounded-2xl p-3.5 shadow-lg sm:gap-4 sm:p-5 lg:grid-cols-4">
           {[
-            { icon: Truck, title: 'Miễn phí ship', desc: `Đơn từ ${formatVND(settings.freeShippingThreshold || 1000000)}` },
+            { icon: Truck, title: 'Miễn phí ship', desc: `Đơn từ ${formatVND(settings.freeShippingThreshold || 1999000)}` },
             { icon: ShieldCheck, title: 'Bảo hành chính hãng', desc: 'Cam kết 1 đổi 1' },
             { icon: Sparkles, title: 'Lọc nhanh', desc: 'Giá, KT, ánh sáng, W' },
             { icon: Headphones, title: 'Tư vấn tận tâm', desc: `Hotline ${settings.hotline || '1900 6868'}` },

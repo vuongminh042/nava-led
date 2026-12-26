@@ -122,7 +122,7 @@ export function Header() {
                 setQuery(e.target.value);
                 setShowSuggest(true);
               }}
-              placeholder="Tìm kiếm đèn LED"
+              placeholder="Tìm kiếm..."
               className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-muted)] py-2 pl-10 pr-4 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:bg-[var(--bg-surface)] focus:outline-none"
             />
           </form>
