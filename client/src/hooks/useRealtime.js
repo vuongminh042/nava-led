@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { io } from 'socket.io-client';
+import { getAccessToken } from '../lib/api';
 
 let socket = null;
 
@@ -10,8 +11,18 @@ export function getRealtimeSocket() {
       path: '/socket.io',
       withCredentials: true,
       transports: ['websocket', 'polling'],
+      // Lấy access token mới nhất mỗi lần (re)connect → socket join được phòng user:<id>
+      auth: (cb) => cb({ token: getAccessToken() || '' }),
     });
   }
+  return socket;
+}
+
+// Kết nối lại socket để gửi access token mới (gọi sau khi đăng nhập / đăng xuất)
+export function reconnectRealtime() {
+  if (!socket) return null;
+  socket.disconnect();
+  socket.connect();
   return socket;
 }
 

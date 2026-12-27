@@ -282,3 +282,25 @@ export const postSchema = z.object({
   isPublished: z.boolean().optional().default(true),
   isFeatured: z.boolean().optional().default(false),
 });
+
+// ---------- Chat ----------
+export const chatConversationSchema = z.object({
+  userId: z
+    .string()
+    .trim()
+    .optional()
+    .default('')
+    .refine((v) => v === '' || /^[0-9a-fA-F]{24}$/.test(v), 'Người dùng không hợp lệ'),
+});
+
+export const chatMessageSchema = z.object({
+  body: z
+    .string()
+    .trim()
+    .min(1, 'Vui lòng nhập nội dung tin nhắn')
+    .max(2000, 'Tin nhắn tối đa 2000 ký tự'),
+});
+
+export const chatReactionSchema = z.object({
+  emoji: z.string().trim().min(1, 'Emoji không hợp lệ').max(16, 'Emoji không hợp lệ'),
+});

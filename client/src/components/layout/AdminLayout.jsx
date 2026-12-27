@@ -10,6 +10,7 @@ import {
   Ticket,
   Users,
   MessageSquare,
+  MessageCircle,
   Settings,
   LogOut,
   Menu,
@@ -31,6 +32,7 @@ const adminNav = [
   { to: '/admin/coupons', label: 'Mã giảm giá', icon: Ticket },
   { to: '/admin/users', label: 'Khách hàng', icon: Users },
   { to: '/admin/reviews', label: 'Đánh giá', icon: MessageSquare },
+  { to: '/admin/chat', label: 'Tin nhắn', icon: MessageCircle },
   { to: '/admin/posts', label: 'Bài viết', icon: Newspaper },
   { to: '/admin/settings', label: 'Cài đặt', icon: Settings },
 ];

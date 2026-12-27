@@ -10,6 +10,7 @@ import rateLimit from 'express-rate-limit';
 import { createServer } from 'http';
 import { Server as SocketIoServer } from 'socket.io';
 import { env } from './config/env.js';
+import { verifyAccessToken } from './utils/tokens.js';
 import { stripMongoOperators } from './utils/sanitize.js';
 import apiRoutes from './routes/index.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
@@ -23,6 +24,8 @@ function resourcesFromUrl(url = '') {
   const match = url.match(/^\/api\/([^/?]+)/);
   if (!match) return [];
   const resource = match[1].toLowerCase();
+  // Chat đã có event realtime riêng (chat:message...) → không phát data-changed
+  if (resource === 'chat') return [];
   const list = [resource];
 
   // Một số mutation ảnh hưởng nhiều màn hình khác nhau -> báo thêm resource liên quan
@@ -115,8 +118,40 @@ export function createApp() {
   });
 
   const connectedClients = new Set();
+
+  // Xác thực socket bằng access token (nếu có) để join phòng riêng của người dùng
+  io.use((socket, next) => {
+    try {
+      const token = socket.handshake.auth?.token;
+      if (token) {
+        const payload = verifyAccessToken(token);
+        if (payload?.sub) socket.data.userId = String(payload.sub);
+        socket.data.role = payload?.role || 'user';
+      }
+    } catch {
+      // Token không hợp lệ → coi như khách vãng lai
+    }
+    return next();
+  });
+
   io.on('connection', (socket) => {
     connectedClients.add(socket.id);
+    if (socket.data.userId) socket.join(`user:${socket.data.userId}`);
+
+    // Đang gõ (typing) — client gửi kèm id người nhận để server phát lại cho họ
+    socket.on('chat:typing', (payload = {}) => {
+      const { to, conversationId, name, isTyping } = payload;
+      if (!to || !socket.data.userId) return;
+      // Không để lộ danh tính admin với khách hàng
+      const displayName = socket.data.role === 'admin' ? 'Quản trị viên' : name || '';
+      io.to(`user:${to}`).emit('chat:typing', {
+        conversationId,
+        userId: socket.data.userId,
+        name: displayName,
+        isTyping: Boolean(isTyping),
+      });
+    });
+
     socket.on('disconnect', () => connectedClients.delete(socket.id));
   });
 

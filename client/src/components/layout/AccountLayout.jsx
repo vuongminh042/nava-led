@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { User, MapPin, Package, Heart } from 'lucide-react';
+import { User, MapPin, Package, Heart, MessageSquare } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { useChat } from '../../contexts/ChatContext';
 
 const navItems = [
   { to: '/account/profile', label: 'Hồ sơ cá nhân', icon: User },
@@ -11,6 +12,7 @@ const navItems = [
 
 export function AccountLayout() {
   const { user } = useAuth();
+  const { openChat } = useChat();
   return (
     <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
       <div className="grid gap-5 lg:grid-cols-[260px_1fr] lg:gap-6">
@@ -50,6 +52,14 @@ export function AccountLayout() {
               </NavLink>
             ))}
           </nav>
+          <button
+            type="button"
+            onClick={() => openChat()}
+            className="mt-1.5 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[var(--accent)] transition hover:bg-[var(--accent-soft)] sm:text-sm lg:gap-2.5 lg:py-2.5"
+          >
+            <MessageSquare className="h-4 w-4 shrink-0" />
+            Tin nhắn hỗ trợ
+          </button>
         </aside>
         <div className="min-w-0">
           <Outlet />
