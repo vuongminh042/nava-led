@@ -36,8 +36,17 @@ const userSchema = new mongoose.Schema(
     refreshTokenHash: { type: String, default: null },
     resetPasswordTokenHash: { type: String, default: null },
     resetPasswordExpiresAt: { type: Date, default: null },
+    // Google OAuth fields
+    googleId: { type: String, default: null },
+    googleToken: { type: String, default: null }, // Refresh token from Google
   },
   { timestamps: true }
+);
+
+// Chỉ unique khi googleId là chuỗi (nhiều user đăng ký thường có googleId = null)
+userSchema.index(
+  { googleId: 1 },
+  { unique: true, partialFilterExpression: { googleId: { $type: 'string' } } }
 );
 
 export const User = mongoose.model('User', userSchema);

@@ -10,6 +10,11 @@ import {
   signRefreshToken,
   verifyRefreshToken,
 } from '../utils/tokens.js';
+import { OAuth2Client } from 'google-auth-library';
+
+// Google OAuth credentials from environment variables
+const googleClientId = process.env.GOOGLE_CLIENT_ID || env.googleClientId;
+const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET || env.googleClientSecret;
 
 function publicUser(user) {
   return {
@@ -234,4 +239,158 @@ export async function resetPassword(req, res) {
   await user.save();
 
   res.json({ message: 'Đặt lại mật khẩu thành công. Vui lòng đăng nhập lại.' });
+}
+
+// --- Google OAuth ---
+
+const GOOGLE_OAUTH_STATE_COOKIE = 'google_oauth_state';
+const googleRedirectUri = () => `${env.clientUrl}/api/auth/google/callback`;
+
+// Hiển thị lỗi đăng nhập Google trên trang Login của client
+function redirectGoogleError(res, message) {
+  const url = new URL(`${env.clientUrl}/login`);
+  url.searchParams.set('googleError', message);
+  return res.redirect(url.toString());
+}
+
+// Step 1: Redirect user to Google consent screen
+export function googleLogin(req, res) {
+  if (!googleClientId || !googleClientSecret) {
+    return redirectGoogleError(res, 'Google OAuth chưa được cấu hình.');
+  }
+
+  const state = crypto.randomBytes(16).toString('hex');
+  res.cookie(GOOGLE_OAUTH_STATE_COOKIE, state, {
+    httpOnly: true,
+    secure: !env.isDev,
+    sameSite: 'lax',
+    maxAge: 10 * 60 * 1000, // 10 phút
+    path: '/api/auth/google',
+  });
+
+  const params = new URLSearchParams({
+    client_id: googleClientId,
+    redirect_uri: googleRedirectUri(),
+    response_type: 'code',
+    scope: 'profile email',
+    access_type: 'offline',
+    prompt: 'consent',
+    state,
+  });
+
+  res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
+}
+
+// Step 2: Google callback handler - exchange code for tokens
+export async function googleCallback(req, res) {
+  const { code, state, error } = req.query;
+
+  // Người dùng từ chối cấp quyền trên màn hình Google
+  if (error) {
+    return redirectGoogleError(res, 'Bạn đã hủy đăng nhập Google.');
+  }
+  if (!code) {
+    return redirectGoogleError(res, 'Thiếu mã xác thực từ Google.');
+  }
+
+  // Kiểm tra state để chống CSRF
+  const savedState = req.cookies?.[GOOGLE_OAUTH_STATE_COOKIE];
+  res.clearCookie(GOOGLE_OAUTH_STATE_COOKIE, { path: '/api/auth/google' });
+  if (!state || !savedState || state !== savedState) {
+    return redirectGoogleError(res, 'Phiên đăng nhập Google không hợp lệ, vui lòng thử lại.');
+  }
+
+  try {
+    // Exchange authorization code for tokens
+    const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        code,
+        client_id: googleClientId,
+        client_secret: googleClientSecret,
+        redirect_uri: googleRedirectUri(),
+        grant_type: 'authorization_code',
+      }),
+    });
+
+    if (!tokenResponse.ok) {
+      const errorData = await tokenResponse.json().catch(() => ({}));
+      console.error('[GOOGLE OAuth] Token exchange error:', errorData);
+      return redirectGoogleError(res, 'Không thể xác thực với Google, vui lòng thử lại.');
+    }
+
+    const tokens = await tokenResponse.json();
+    const { id_token: idToken, refresh_token: googleRefreshToken } = tokens;
+
+    // Verify the ID token with Google
+    const client = new OAuth2Client(googleClientId);
+    const ticket = await client.verifyIdToken({
+      idToken,
+      audience: googleClientId,
+    });
+
+    const payload = ticket.getPayload();
+    const googleId = payload.sub;
+    const email = payload.email?.toLowerCase();
+    const name = payload.name || payload.given_name || 'Google User';
+    const picture = payload.picture || '';
+
+    if (!email) {
+      return redirectGoogleError(res, 'Tài khoản Google không có email.');
+    }
+
+    // Find or create user
+    let user = await User.findOne({ googleId });
+
+    if (user) {
+      // User exists - cập nhật token Google
+      if (googleRefreshToken) user.googleToken = googleRefreshToken;
+      user.emailVerified = true;
+      await user.save();
+    } else {
+      // Chưa có googleId - kiểm tra email đã đăng ký bằng mật khẩu chưa
+      const existingByEmail = await User.findOne({ email });
+
+      if (existingByEmail) {
+        // Email đã tồn tại - liên kết tài khoản Google
+        existingByEmail.googleId = googleId;
+        if (googleRefreshToken) existingByEmail.googleToken = googleRefreshToken;
+        existingByEmail.emailVerified = true;
+        if (!existingByEmail.avatar?.url && picture) {
+          existingByEmail.avatar = { url: picture, publicId: '' };
+        }
+        await existingByEmail.save();
+        user = existingByEmail;
+      } else {
+        // New user - tạo tài khoản mới bằng thông tin Google
+        const randomPassword = crypto.randomBytes(32).toString('hex');
+        user = await User.create({
+          name,
+          email,
+          phone: '',
+          passwordHash: await bcrypt.hash(randomPassword, 10),
+          avatar: { url: picture, publicId: '' },
+          role: 'user',
+          isActive: true,
+          emailVerified: true,
+          googleId,
+          googleToken: googleRefreshToken || null,
+        });
+      }
+    }
+
+    // Issue session (refresh cookie) - client sẽ tự gọi /auth/refresh để lấy access token
+    const refreshToken = signRefreshToken(user);
+    user.refreshTokenHash = hashToken(refreshToken);
+    await user.save();
+
+    res.cookie(REFRESH_COOKIE_NAME, refreshToken, getRefreshCookieOptions());
+
+    // Chuyển hướng về trang chủ - AuthContext sẽ khôi phục phiên đăng nhập
+    res.redirect(`${env.clientUrl}/`);
+  } catch (error) {
+    console.error('[GOOGLE OAuth] Lỗi:', error.message);
+    return redirectGoogleError(res, 'Lỗi hệ thống khi đăng nhập Google, vui lòng thử lại.');
+  }
 }

@@ -36,4 +36,8 @@ router.get('/me', requireAuth, asyncHandler(ctrl.me));
 router.post('/forgot-password', authLimiter, validateBody(forgotPasswordSchema), asyncHandler(ctrl.forgotPassword));
 router.post('/reset-password', authLimiter, validateBody(resetPasswordSchema), asyncHandler(ctrl.resetPassword));
 
+// Google OAuth routes
+router.get('/google/login', ctrl.googleLogin);
+router.get('/google/callback', ctrl.googleCallback);
+
 export default router;
