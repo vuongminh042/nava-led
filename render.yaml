@@ -56,3 +56,11 @@ services:
         sync: false
       - key: CLIENT_URL
         value: https://nava-led.onrender.com
+      # Google OAuth: client ID/secret lấy từ Google Cloud Console → APIs & Services → Credentials.
+      # redirect_uri gửi lên Google phải trùng tuyệt đối với "Authorized redirect URIs" của client đó.
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        value: https://nava-led.onrender.com/api/auth/google/callback

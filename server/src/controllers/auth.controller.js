@@ -244,7 +244,30 @@ export async function resetPassword(req, res) {
 // --- Google OAuth ---
 
 const GOOGLE_OAUTH_STATE_COOKIE = 'google_oauth_state';
-const googleRedirectUri = () => `${env.clientUrl}/api/auth/google/callback`;
+
+// redirect_uri gửi lên Google phải TRÙNG TUYỆT ĐỐI với 1 trong các
+// "Authorized redirect URIs" của OAuth 2.0 Client ID trong Google Cloud Console,
+// nếu không Google sẽ trả về: Error 400: redirect_uri_mismatch.
+// Đồng thời nó cũng phải là URL công khai của server (cùng domain với client).
+function googleRedirectUri() {
+  const fallback = `${env.clientUrl}/api/auth/google/callback`;
+  const configured = (env.googleRedirectUri || process.env.GOOGLE_REDIRECT_URI || '').trim();
+  if (!configured) return fallback;
+
+  // Chặn trường hợp copy nguyên .env local (localhost) lên môi trường production:
+  // Google vẫn báo redirect_uri_mismatch, còn nếu Google cho qua thì trình duyệt
+  // sẽ bị đẩy về localhost và đăng nhập hỏng.
+  const isLocalhost = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(configured);
+  if (!env.isDev && isLocalhost) {
+    console.error(
+      `[GOOGLE OAuth] GOOGLE_REDIRECT_URI="${configured}" là địa chỉ localhost nhưng NODE_ENV=production. ` +
+        `Bỏ qua giá trị này và dùng "${fallback}". Hãy sửa lại biến môi trường GOOGLE_REDIRECT_URI.`
+    );
+    return fallback;
+  }
+
+  return configured;
+}
 
 // Hiển thị lỗi đăng nhập Google trên trang Login của client
 function redirectGoogleError(res, message) {

@@ -8,6 +8,7 @@ export const env = {
   isDev: (process.env.NODE_ENV || 'development') !== 'production',
   mongoUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/luminaled',
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+  googleRedirectUri: process.env.GOOGLE_REDIRECT_URI || '',
   jwtAccessSecret: process.env.JWT_ACCESS_SECRET || 'dev_access_secret_change_me',
   jwtRefreshSecret: process.env.JWT_REFRESH_SECRET || 'dev_refresh_secret_change_me',
   jwtAccessExpires: process.env.JWT_ACCESS_EXPIRES || '15m',
