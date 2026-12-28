@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 
 const ThemeContext = createContext(null);
-const STORAGE_KEY = 'luminaled_theme';
+const STORAGE_KEY = 'navaled_theme';
 
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {

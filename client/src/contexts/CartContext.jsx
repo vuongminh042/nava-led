@@ -5,7 +5,7 @@ import { useAuth } from './AuthContext';
 import { useRealtime } from '../hooks/useRealtime';
 
 const CartContext = createContext(null);
-const GUEST_KEY = 'luminaled_guest_cart';
+const GUEST_KEY = 'navaled_guest_cart';
 
 function loadGuestCart() {
   try {

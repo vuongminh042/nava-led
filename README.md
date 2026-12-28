@@ -1,4 +1,4 @@
-# LuminaLED — Website Bán Đèn LED Fullstack (MERN Stack)
+# NAVA LED — Website Bán Đèn LED Fullstack (MERN Stack)
 
 Hệ thống thương mại điện tử bán đèn LED xây dựng bằng **MongoDB + Express.js + React (Vite) + Node.js**, gồm đầy đủ **29 trang chính** (**17 trang khách hàng** + **12 trang quản trị**) + **1 trang 404**.
 
@@ -26,7 +26,7 @@ Hệ thống thương mại điện tử bán đèn LED xây dựng bằng **Mon
    CLOUDINARY_CLOUD_NAME=your_cloud_name
    CLOUDINARY_API_KEY=your_api_key
    CLOUDINARY_API_SECRET=your_api_secret
-   CLOUDINARY_FOLDER=luminaled
+   CLOUDINARY_FOLDER=navaled
    ```
    > Lưu ý: khi chưa điền 3 khóa Cloudinary, các API upload ảnh sẽ trả mã `503` và Admin UI sẽ hiện cảnh báo nhắc cấu hình rõ ràng.
    > Để gửi OTP xác nhận đăng ký và email đặt lại mật khẩu, hãy cấu hình SMTP (local) hoặc email HTTP API. Khi chạy development không có SMTP, mã OTP/link đặt lại được hiển thị trong giao diện phát triển.
@@ -42,21 +42,18 @@ Hệ thống thương mại điện tử bán đèn LED xây dựng bằng **Mon
    >
    > **Chế độ thử nghiệm (không bắt buộc, chỉ khi chưa có tài khoản Brevo):** đặt `EMAIL_LOG_FALLBACK=true` → nội dung mail (mã OTP, link đặt lại mật khẩu) được ghi vào **Logs** của server (`[MAILER LOG FALLBACK] ...`) thay vì gửi đi. Nhớ tắt khi bán hàng thật.
 
-3. **Tạo dữ liệu mẫu (Seed):**
-   ```bash
-   npm run seed
-   ```
-
-4. **Chạy cả Backend & Frontend:**
+3. **Chạy cả Backend & Frontend:**
    ```bash
    npm run dev
    ```
    - Frontend: `http://localhost:5173`
    - Backend API: `http://localhost:5000/api`
 
-## Tài khoản demo sau khi seed
-- **Admin (`/admin/login`):** `admin@luminaled.vn` / `Admin@123`
-- **Khách hàng (`/login`):** `khachhang@luminaled.vn` / `User@123`
+> Dữ liệu mẫu (sản phẩm, danh mục, thương hiệu, banner, mã giảm giá...) đã có sẵn trong cơ sở dữ liệu. Trang quản trị cho phép tự thêm/sửa toàn bộ dữ liệu này, script seed tạo dữ liệu mẫu đã được gỡ bỏ.
+
+## Tài khoản demo
+- **Admin (`/admin/login`):** `admin@navaled.vn` / `Admin@123`
+- **Khách hàng (`/login`):** `khachhang@navaled.vn` / `User@123`
 
 ## Mã giảm giá mẫu
 - `WELCOME10` — Giảm 10% (tối đa 200.000₫, đơn từ 300.000₫)

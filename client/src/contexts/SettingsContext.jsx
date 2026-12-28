@@ -9,7 +9,7 @@ const DEFAULT_SETTINGS = {
   logo: { url: '', publicId: '' },
   tagline: 'Giải pháp chiếu sáng LED hiện đại cho mọi không gian',
   hotline: '0373256336',
-  email: 'lienhe@luminaled.vn',
+  email: 'lienhe@navaled.vn',
   address: '246 Ỷ La - Dương Nội - Hà Đông - Hà Nội',
   openingHours: '08:00 - 17:00 (Thứ 2 - Thứ 7)',
   shippingFee: 30000,

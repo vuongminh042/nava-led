@@ -20,14 +20,14 @@ const bannerSchema = new mongoose.Schema(
 const settingSchema = new mongoose.Schema(
   {
     key: { type: String, default: 'global', unique: true },
-    storeName: { type: String, default: 'LuminaLED' },
+    storeName: { type: String, default: 'NAVA LED' },
     logo: {
       url: { type: String, default: '' },
       publicId: { type: String, default: '' },
     },
     tagline: { type: String, default: 'Giải pháp chiếu sáng LED hiện đại cho mọi không gian' },
     hotline: { type: String, default: '0373256336' },
-    email: { type: String, default: 'lienhe@luminaled.vn' },
+    email: { type: String, default: 'lienhe@navaled.vn' },
     address: { type: String, default: '246 Ỷ La - Dương Nội - Hà Đông - Hà Nội' },
     openingHours: { type: String, default: '08:00 - 17:00 (Thứ 2 - Thứ 7)' },
     shippingFee: { type: Number, default: 30000, min: 0 },

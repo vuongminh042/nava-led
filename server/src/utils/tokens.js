@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 
-export const REFRESH_COOKIE_NAME = 'luminaled_refresh';
+export const REFRESH_COOKIE_NAME = 'navaled_refresh';
 
 export function signAccessToken(user) {
   return jwt.sign(

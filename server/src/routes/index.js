@@ -19,7 +19,7 @@ import chatRoutes from './chat.routes.js';
 const router = Router();
 
 router.get('/health', (_req, res) => {
-  res.json({ status: 'ok', service: 'LuminaLED API', time: new Date().toISOString() });
+  res.json({ status: 'ok', service: 'NAVA LED API', time: new Date().toISOString() });
 });
 
 router.use('/auth', authRoutes);

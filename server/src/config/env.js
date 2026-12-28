@@ -49,7 +49,7 @@ export const env = {
     cloudName: process.env.CLOUDINARY_CLOUD_NAME || '',
     apiKey: process.env.CLOUDINARY_API_KEY || '',
     apiSecret: process.env.CLOUDINARY_API_SECRET || '',
-    folder: process.env.CLOUDINARY_FOLDER || 'luminaled',
+    folder: process.env.CLOUDINARY_FOLDER || 'navaled',
   },
   emailApi: {
     // 'brevo' | 'resend' | 'mailjet' (Render gói free chặn cổng SMTP 465/587 nên phải gửi qua HTTP API)
@@ -67,6 +67,6 @@ export const env = {
     port: Number(process.env.SMTP_PORT) || 587,
     user: process.env.SMTP_USER || '',
     pass: process.env.SMTP_PASS || '',
-    from: process.env.SMTP_FROM || 'LuminaLED <no-reply@luminaled.vn>',
+    from: process.env.SMTP_FROM || 'NAVA LED <no-reply@navaled.vn>',
   },
 };

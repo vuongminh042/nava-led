@@ -1,5 +1,5 @@
 {
-  "name": "luminaled-mern",
+  "name": "navaled-mern",
   "version": "1.0.0",
   "private": true,
   "description": "Fullstack MERN LED Lighting E-commerce Website",
@@ -8,7 +8,6 @@
     "dev": "concurrently -n server,client -c amber,cyan \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
     "dev:server": "npm --prefix server run dev",
     "dev:client": "npm --prefix client run dev",
-    "seed": "npm --prefix server run seed",
     "build": "npm --prefix client run build",
     "start": "npm --prefix server run start"
   },
