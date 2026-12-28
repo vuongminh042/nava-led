@@ -2,8 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  ChevronLeft,
-  ChevronRight,
   ShieldCheck,
   Truck,
   Sparkles,
@@ -27,22 +25,6 @@ export function HomePage() {
   const [bestsellers, setBestsellers] = useState([]);
   const [coupons, setCoupons] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [slide, setSlide] = useState(0);
-
-  const banners = (settings.banners || []).filter((b) => b.isActive !== false);
-  const activeBanner = banners[slide] || {
-    title: 'Thắp sáng không gian sống với ánh sáng LED tinh tế',
-    subtitle: 'Khám phá đèn LED hiện đại, đa dạng mẫu mã cùng giải pháp chiếu sáng phù hợp cho mọi không gian.',
-    badge: 'LuminaLED 2026',
-    ctaText: 'Khám phá ngay',
-    ctaLink: '/products',
-    image: { url: '/seed-images/hero-banner.jpg' },
-  };
-  const bannerTitle = activeBanner.title === 'Banner mới'
-    ? 'Thắp sáng không gian sống theo cách riêng'
-    : activeBanner.title;
-  const bannerSubtitle = activeBanner.subtitle?.trim()
-    || 'Khám phá đèn LED hiện đại, đa dạng mẫu mã cùng giải pháp chiếu sáng phù hợp cho mọi không gian.';
 
   const loadHome = useCallback(() => {
     Promise.all([
@@ -67,12 +49,6 @@ export function HomePage() {
   // Realtime: refresh home content when products/categories/coupons change
   useRealtime(['products', 'categories', 'coupons'], loadHome);
 
-  useEffect(() => {
-    if (banners.length <= 1) return;
-    const t = setInterval(() => setSlide((s) => (s + 1) % banners.length), 6000);
-    return () => clearInterval(t);
-  }, [banners.length]);
-
   const copyCoupon = (code) => {
     navigator.clipboard?.writeText(code).catch(() => {});
     toast.success(`Đã sao chép mã ${code}`);
@@ -80,73 +56,13 @@ export function HomePage() {
 
   return (
     <div>
-      {/* Hero Banner */}
-      <section className="relative overflow-hidden bg-stone-950 text-white">
-        <div className="absolute inset-0">
-          {activeBanner.image?.url && (
-            <img
-              src={activeBanner.image.url}
-              alt={bannerTitle}
-              className="h-full w-full object-cover transition duration-700"
-            />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-r from-stone-950/55 via-stone-950/20 to-stone-950/5" />
-        </div>
-
-        <div className="relative mx-auto flex min-h-[340px] max-w-7xl items-center px-4 pt-10 pb-16 sm:min-h-[460px] sm:px-6 sm:pt-16 sm:pb-24 lg:min-h-[540px] lg:px-8">
-          <div className="max-w-2xl">
-            {activeBanner.badge && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-500/15 px-3 py-1 text-[11px] font-semibold text-amber-300 backdrop-blur-xs sm:px-3.5 sm:text-xs">
-                <Sparkles className="h-3.5 w-3.5" />
-                {activeBanner.badge}
-              </span>
-            )}
-            <h1 className="mt-4 text-2xl font-extrabold leading-tight tracking-tight sm:mt-5 sm:text-5xl">
-              {bannerTitle}
-            </h1>
-            <p className="mt-3 max-w-xl text-xs leading-relaxed text-white/90 sm:mt-4 sm:text-base">
-              {bannerSubtitle}
-            </p>
-            <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:mt-8 sm:gap-3">
-              <Link
-                to={activeBanner.ctaLink || '/products'}
-                className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-semibold text-stone-950 shadow-lg shadow-amber-500/20 transition hover:bg-amber-400 sm:px-6 sm:py-3 sm:text-sm"
-              >
-                {activeBanner.ctaText || 'Khám phá ngay'}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                to="/products?onSale=true"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur-xs transition hover:bg-white/20 sm:px-6 sm:py-3 sm:text-sm"
-              >
-                Ưu đãi hôm nay
-              </Link>
-            </div>
-          </div>
-
-          {banners.length > 1 && (
-            <div className="absolute bottom-12 right-4 flex items-center gap-2 sm:bottom-14 sm:right-6">
-              <button
-                type="button"
-                onClick={() => setSlide((s) => (s - 1 + banners.length) % banners.length)}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/40 text-white backdrop-blur-xs hover:bg-black/70"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setSlide((s) => (s + 1) % banners.length)}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/40 text-white backdrop-blur-xs hover:bg-black/70"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
-          )}
-        </div>
-      </section>
+      {/* Tiêu đề ẩn (hero banner đã bỏ) — giữ 1 thẻ h1 cho SEO/trợ năng */}
+      <h1 className="sr-only">
+        {settings.storeName || 'NAVA LED'} — {settings.tagline || 'Giải pháp chiếu sáng LED hiện đại cho mọi không gian'}
+      </h1>
 
       {/* Value strip */}
-      <section className="relative z-10 mx-auto -mt-8 max-w-7xl px-4 sm:-mt-10 sm:px-6 lg:px-8">
+      <section className="relative z-10 mx-auto max-w-7xl px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8">
         <div className="surface led-glow grid grid-cols-2 gap-3 rounded-2xl p-3.5 shadow-lg sm:gap-4 sm:p-5 lg:grid-cols-4">
           {[
             { icon: Truck, title: 'Miễn phí ship', desc: `Đơn từ ${formatVND(settings.freeShippingThreshold || 1999000)}` },
