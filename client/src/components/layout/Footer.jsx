@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Lightbulb, Phone, Mail, MapPin, Clock } from 'lucide-react';
+import { Phone, Mail, MapPin, Clock } from 'lucide-react';
 import { useSettings } from '../../contexts/SettingsContext';
 import { api } from '../../lib/api';
 import { useRealtime } from '../../hooks/useRealtime';
+import { BrandLogo } from '../ui/BrandLogo';
 
 export function Footer() {
   const { settings } = useSettings();
@@ -28,16 +29,12 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         <div className="grid grid-cols-2 gap-8 lg:grid-cols-4 lg:gap-10">
           <div className="col-span-2 lg:col-span-1">
-            <Link to="/" className="flex items-center gap-2.5">
-              {settings.logo?.url ? (
-                <img src={settings.logo.url} alt={settings.storeName || 'Logo'} className="h-9 max-w-36 object-contain" />
-              ) : (
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent)] text-white dark:text-slate-950">
-                  <Lightbulb className="h-5 w-5" />
-                </span>
-              )}
-              <span className="text-lg font-extrabold text-[var(--text-primary)]">{settings.storeName}</span>
-            </Link>
+            <BrandLogo
+              storeName={settings.storeName}
+              logoUrl={settings.logo?.url}
+              markClassName="h-9 w-9"
+              textClassName="text-lg"
+            />
             <p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">{settings.tagline}</p>
           </div>
 

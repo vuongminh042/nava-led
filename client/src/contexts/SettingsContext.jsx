@@ -6,7 +6,7 @@ const SettingsContext = createContext(null);
 
 const DEFAULT_SETTINGS = {
   storeName: 'NAVA LED',
-  logo: { url: '', publicId: '' },
+  logo: { url: '/logo.svg', publicId: '' },
   tagline: 'Giải pháp chiếu sáng LED hiện đại cho mọi không gian',
   hotline: '0373256336',
   email: 'lienhe@navaled.vn',

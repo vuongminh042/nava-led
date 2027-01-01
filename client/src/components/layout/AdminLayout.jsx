@@ -21,6 +21,7 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { useSettings } from '../../contexts/SettingsContext';
 import { ThemeToggle } from '../ui/ThemeToggle';
+import { BrandLogo } from '../ui/BrandLogo';
 
 const adminNav = [
   { to: '/admin', end: true, label: 'Tổng quan', icon: LayoutDashboard },
@@ -46,19 +47,19 @@ export function AdminLayout() {
   const sidebarContent = (
     <div className="flex h-full flex-col">
       <div className="flex h-16 items-center justify-between border-b border-[var(--border-subtle)] px-5">
-        <Link to="/admin" className="flex items-center gap-2.5">
-          {settings.logo?.url ? (
-            <img src={settings.logo.url} alt={settings.storeName || 'Logo'} className="h-8 max-w-28 object-contain" />
-          ) : (
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent)] text-white dark:text-slate-950">
-              <Lightbulb className="h-4 w-4" />
-            </span>
-          )}
+        <div className="flex items-center gap-2.5">
+          <BrandLogo
+            storeName=""
+            logoUrl={settings.logo?.url}
+            linkTo="/admin"
+            markClassName="h-8 w-8"
+            showText={false}
+          />
           <div>
             <div className="text-sm font-extrabold leading-none text-[var(--text-primary)]">{settings.storeName || 'NAVA LED'}</div>
             <div className="text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">Admin Panel</div>
           </div>
-        </Link>
+        </div>
         <button
           type="button"
           onClick={() => setSidebarOpen(false)}

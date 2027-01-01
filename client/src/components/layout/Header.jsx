@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Lightbulb,
   Search,
   ShoppingCart,
   Heart,
@@ -20,6 +19,7 @@ import { useSettings } from '../../contexts/SettingsContext';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { api } from '../../lib/api';
 import { formatVND } from '../../lib/format';
+import { BrandLogo } from '../ui/BrandLogo';
 
 export function Header() {
   const { user, isAdmin, logout } = useAuth();
@@ -70,105 +70,103 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/85 backdrop-blur-md no-print">
-      <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-4 sm:h-16 sm:gap-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:h-16 sm:px-6 lg:gap-4 lg:px-8">
         {/* Logo */}
-        <Link to="/" className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-2.5">
-          {settings.logo?.url ? (
-            <img src={settings.logo.url} alt={settings.storeName || 'Logo'} className="h-8 max-w-28 object-contain sm:h-9 sm:max-w-36" />
-          ) : (
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)] text-white shadow-sm dark:text-slate-950 sm:h-9 sm:w-9">
-              <Lightbulb className="h-4 w-4 sm:h-5 sm:w-5" />
-            </span>
-          )}
-          <span className="truncate text-base font-extrabold tracking-tight text-[var(--text-primary)] sm:text-lg">
-            {settings.storeName || 'NAVA LED'}
-          </span>
-        </Link>
+        <div className="min-w-0 shrink-0">
+          <BrandLogo
+            storeName={settings.storeName || 'NAVA LED'}
+            logoUrl={settings.logo?.url}
+            markClassName="h-10 w-10 sm:h-12 sm:w-12"
+            textClassName="text-base sm:text-lg"
+          />
+        </div>
 
-        {/* Desktop Nav */}
-        <nav className="hidden items-center gap-6 lg:flex">
-          <Link to="/" className="text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--accent)]">
-            Trang chủ
-          </Link>
-          <Link to="/products" className="text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--accent)]">
-            Sản phẩm
-          </Link>
-          <Link
-            to="/products?onSale=true"
-            className="text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--accent)]"
-          >
-            Khuyến mãi
-          </Link>
-          <Link
-            to="/track-order"
-            className="text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--accent)]"
-          >
-            Tra cứu đơn
-          </Link>
-          <Link to="/posts" className="text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--accent)]">
-            Bài viết
-          </Link>
-        </nav>
+        <div className="flex min-w-0 max-w-[760px] flex-1 items-center justify-center gap-3 xl:gap-4">
+          {/* Desktop Nav */}
+          <nav className="hidden shrink-0 items-center gap-3 whitespace-nowrap lg:flex xl:gap-4">
+            <Link to="/" className="whitespace-nowrap text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--accent)]">
+              Trang chủ
+            </Link>
+            <Link to="/products" className="whitespace-nowrap text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--accent)]">
+              Sản phẩm
+            </Link>
+            <Link
+              to="/products?onSale=true"
+              className="whitespace-nowrap text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--accent)]"
+            >
+              Khuyến mãi
+            </Link>
+            <Link
+              to="/track-order"
+              className="whitespace-nowrap text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--accent)]"
+            >
+              Tra cứu đơn
+            </Link>
+            <Link to="/posts" className="whitespace-nowrap text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--accent)]">
+              Bài viết
+            </Link>
+          </nav>
 
-        {/* Search */}
-        <div ref={searchRef} className="relative hidden flex-1 max-w-md md:block">
-          <form onSubmit={handleSearch} className="relative">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
-            <input
-              type="text"
-              value={query}
-              onFocus={() => setShowSuggest(true)}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setShowSuggest(true);
-              }}
-              placeholder="Tìm kiếm..."
-              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-muted)] py-2 pl-10 pr-4 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:bg-[var(--bg-surface)] focus:outline-none"
-            />
-          </form>
+          {/* Search */}
+          <div ref={searchRef} className="relative hidden min-w-0 max-w-[22rem] flex-1 md:block">
+            <form onSubmit={handleSearch} className="relative">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+              <input
+                type="text"
+                value={query}
+                onFocus={() => setShowSuggest(true)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setShowSuggest(true);
+                }}
+                placeholder="Tìm kiếm..."
+                className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-muted)] pl-10 pr-4 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:bg-[var(--bg-surface)] focus:outline-none"
+              />
+            </form>
 
-          {showSuggest && suggestions.length > 0 && (
-            <div className="surface absolute left-0 right-0 top-full mt-2 overflow-hidden rounded-2xl shadow-xl">
-              {suggestions.map((p) => (
-                <Link
-                  key={p._id}
-                  to={`/products/${p.slug}`}
-                  onClick={() => {
-                    setShowSuggest(false);
-                    setQuery('');
-                  }}
-                  className="flex items-center gap-3 px-3.5 py-2.5 transition hover:bg-[var(--bg-muted)]"
+            {showSuggest && suggestions.length > 0 && (
+              <div className="surface absolute left-0 right-0 top-full mt-2 overflow-hidden rounded-2xl shadow-xl">
+                {suggestions.map((p) => (
+                  <Link
+                    key={p._id}
+                    to={`/products/${p.slug}`}
+                    onClick={() => {
+                      setShowSuggest(false);
+                      setQuery('');
+                    }}
+                    className="flex items-center gap-3 px-3.5 py-2.5 transition hover:bg-[var(--bg-muted)]"
+                  >
+                    <img
+                      src={p.images?.[0]?.url || ''}
+                      alt={p.name}
+                      className="h-10 w-10 rounded-lg bg-[var(--bg-muted)] object-cover"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-sm font-medium text-[var(--text-primary)]">{p.name}</div>
+                      <div className="text-xs text-[var(--accent)] font-semibold">{formatVND(p.minPrice)}</div>
+                    </div>
+                  </Link>
+                ))}
+                <button
+                  type="button"
+                  onClick={handleSearch}
+                  className="w-full border-t border-[var(--border-subtle)] px-3.5 py-2 text-center text-xs font-medium text-[var(--accent)] hover:bg-[var(--bg-muted)]"
                 >
-                  <img
-                    src={p.images?.[0]?.url || ''}
-                    alt={p.name}
-                    className="h-10 w-10 rounded-lg bg-[var(--bg-muted)] object-cover"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-medium text-[var(--text-primary)]">{p.name}</div>
-                    <div className="text-xs text-[var(--accent)] font-semibold">{formatVND(p.minPrice)}</div>
-                  </div>
-                </Link>
-              ))}
-              <button
-                type="button"
-                onClick={handleSearch}
-                className="w-full border-t border-[var(--border-subtle)] px-3.5 py-2 text-center text-xs font-medium text-[var(--accent)] hover:bg-[var(--bg-muted)]"
-              >
-                Xem tất cả kết quả cho “{query}”
-              </button>
-            </div>
-          )}
+                  Xem tất cả kết quả cho “{query}”
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Right actions */}
-        <div className="ml-auto flex items-center gap-2">
-          <ThemeToggle />
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <ThemeToggle className="h-10 w-10" />
 
           <Link
             to="/account/wishlist"
             title="Yêu thích"
-            className="relative hidden h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] sm:inline-flex"
+            className="relative hidden h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] sm:inline-flex"
           >
             <Heart className="h-4 w-4" />
             {wishItems.length > 0 && (
@@ -181,7 +179,7 @@ export function Header() {
           <Link
             to="/cart"
             title="Giỏ hàng"
-            className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
           >
             <ShoppingCart className="h-4 w-4" />
             {itemCount > 0 && (
@@ -196,7 +194,7 @@ export function Header() {
               <button
                 type="button"
                 onClick={() => setUserMenuOpen((v) => !v)}
-                className="inline-flex h-9 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent)]"
+                className="inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent)]"
               >
                 {user.avatar?.url ? (
                   <img
@@ -268,7 +266,7 @@ export function Header() {
               )}
             </div>
           ) : (
-            <Link to="/login" className="btn-primary hidden rounded-xl px-3.5 py-2 text-sm font-medium sm:inline-flex">
+            <Link to="/login" className="btn-primary hidden h-10 items-center rounded-xl px-3.5 text-sm font-medium sm:inline-flex">
               Đăng nhập
             </Link>
           )}
@@ -276,7 +274,7 @@ export function Header() {
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:hidden"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>

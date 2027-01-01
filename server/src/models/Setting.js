@@ -22,7 +22,7 @@ const settingSchema = new mongoose.Schema(
     key: { type: String, default: 'global', unique: true },
     storeName: { type: String, default: 'NAVA LED' },
     logo: {
-      url: { type: String, default: '' },
+      url: { type: String, default: '/logo.svg' },
       publicId: { type: String, default: '' },
     },
     tagline: { type: String, default: 'Giải pháp chiếu sáng LED hiện đại cho mọi không gian' },

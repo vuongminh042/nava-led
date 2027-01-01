@@ -1,14 +1,17 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertCircle, Lightbulb } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
 import { getErrorMessage } from '../../lib/api';
 import { validateEmailStrict, validatePasswordLogin } from '../../lib/validation';
 import { TermsCheckbox } from '../../components/ui/TermsCheckbox';
+import { BrandLogo } from '../../components/ui/BrandLogo';
+import { useSettings } from '../../contexts/SettingsContext';
 
 export function LoginPage() {
   const { login } = useAuth();
+  const { settings } = useSettings();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -72,8 +75,8 @@ export function LoginPage() {
     <div className="mx-auto flex max-w-md flex-col justify-center px-4 py-8 sm:py-14">
       <div className="surface rounded-3xl p-5 sm:p-8">
         <div className="mb-6 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--accent)] text-white dark:text-slate-950">
-            <Lightbulb className="h-6 w-6" />
+          <div className="mx-auto inline-flex">
+            <BrandLogo linkTo={null} logoUrl={settings.logo?.url} markClassName="h-12 w-12" showText={false} />
           </div>
           <h1 className="mt-4 text-2xl font-extrabold text-[var(--text-primary)]">Đăng nhập</h1>
           <p className="mt-1 text-sm text-[var(--text-muted)]">Chào mừng bạn quay lại NAVA LED</p>

@@ -1,13 +1,16 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Shield, Lightbulb } from 'lucide-react';
+import { Lightbulb } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
 import { getErrorMessage } from '../../lib/api';
 import { ThemeToggle } from '../../components/ui/ThemeToggle';
+import { BrandLogo } from '../../components/ui/BrandLogo';
+import { useSettings } from '../../contexts/SettingsContext';
 
 export function AdminLoginPage() {
   const { adminLogin } = useAuth();
+  const { settings } = useSettings();
   const navigate = useNavigate();
   const location = useLocation();
   const [form, setForm] = useState({ email: '', password: '' });
@@ -34,8 +37,8 @@ export function AdminLoginPage() {
       </div>
       <div className="surface w-full max-w-md rounded-3xl p-8 shadow-xl">
         <div className="mb-6 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--accent)] text-white dark:text-slate-950">
-            <Shield className="h-6 w-6" />
+          <div className="mx-auto inline-flex">
+            <BrandLogo linkTo={null} logoUrl={settings.logo?.url} markClassName="h-12 w-12" showText={false} />
           </div>
           <h1 className="mt-4 text-2xl font-extrabold text-[var(--text-primary)]">Quản trị NAVA LED</h1>
           <p className="mt-1 text-sm text-[var(--text-muted)]">Đăng nhập bằng tài khoản quản trị viên</p>
